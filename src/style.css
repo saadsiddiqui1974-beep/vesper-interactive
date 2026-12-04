@@ -241,15 +241,33 @@ body{background:#07140f;color:#e0ebdf}
 
 
 /* Forest Shadow: explicit final palette overrides */
-html,body{background:#07140f!important;color:#e0ebdf}
-header.nav{background:rgba(7,20,15,.92)!important;border-color:rgba(170,207,174,.2)!important}
-section.hero{background:radial-gradient(ellipse at 55% 48%,rgba(38,111,73,.34),transparent 42%),linear-gradient(118deg,#07140f 0%,#0b241d 52%,#050e0a 100%)!important}
-section.manifesto,section.contact{background:#0b241d!important;color:#e0ebdf!important}
-section.services{background:#07140f!important;color:#e0ebdf!important}
-section.work{background:#0a1d16!important;color:#e0ebdf!important}
-section.manifesto h2,section.services h2,section.work h2,section.contact h2{color:#e5eee1!important}
-section.manifesto .manifesto-note,section.work .work-intro>p{color:#a1b49f!important}
-section .section-kicker,section .manifesto-foot,section .contact-bottom{color:#91a58f!important;border-color:rgba(170,207,174,.2)!important}
-section .contact-link{color:#e0ebdf!important;border-color:#779678!important}
-.hero .hero-request{background:#a5c879!important;color:#102016!important}
-.hero .hero-request:hover{background:#c1d99b!important}
+/* Final reference palette: midnight navy, cyan, electric blue and violet */
+:root{--bg:#070B16;--muted:#8796B7;--line:rgba(151,190,232,.17);--mint:#75E8D6}
+html,body{background:#070B16!important;color:#EAF2FF}
+header.nav{background:rgba(7,11,22,.92)!important;border-color:rgba(151,190,232,.2)!important}
+section.hero{
+ background:radial-gradient(ellipse at 55% 48%,rgba(40,111,169,.28),transparent 43%),radial-gradient(ellipse at 19% 22%,rgba(95,92,190,.18),transparent 38%),linear-gradient(118deg,#080D1B 0%,#0B1B2D 52%,#070B16 100%)!important;
+}
+section.hero:before{background:radial-gradient(ellipse at 52% 50%,rgba(85,204,207,.15),transparent 38%),linear-gradient(90deg,rgba(7,11,22,.08),transparent 70%)}
+.nav-cta span,.text-link span,.service-arrow,.contact-link span{color:#75E8D6!important}
+.nav-cta{border-color:rgba(117,232,214,.38)!important}
+.hero-copy .eyebrow,.hero-aside .eyebrow{color:#B6D5E8}
+.hero-copy .live-dot{background:#75E8D6;box-shadow:0 0 12px rgba(117,232,214,.7)}
+.hero h1 span{-webkit-text-stroke:1px rgba(132,151,245,.82)}
+section.manifesto,section.contact{background:#0B1527!important;color:#EAF2FF!important}
+section.services{background:#080F1E!important;color:#EAF2FF!important}
+section.work{background:#0A1930!important;color:#EAF2FF!important}
+.manifesto-content .eyebrow,.services-heading .eyebrow,.contact>.eyebrow{color:#9DB6D4}
+.manifesto-note,.work-intro>p{color:#9AAAC5}
+.manifesto-foot,.contact-bottom{color:#91A5C4;border-color:rgba(151,190,232,.2)}
+.service-row{border-color:rgba(151,190,232,.17)}
+.service-row:hover{background:rgba(89,175,218,.06)}
+.work-art{background:#0D2036}
+.art-one{background:radial-gradient(ellipse at 50% 55%,#236D83 0%,#102B45 36%,#091326 74%)}
+.art-ring,.art-orbit{border-color:rgba(117,232,214,.7);box-shadow:0 0 45px rgba(74,177,221,.18),inset 0 0 35px rgba(74,177,221,.14)}
+.art-orbit{border-color:rgba(147,129,255,.62)}
+.art-two{background:radial-gradient(ellipse at 50% 45%,#1B4568,#091326 70%)}
+.art-grid-lines{background-image:linear-gradient(rgba(117,198,224,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(117,198,224,.14) 1px,transparent 1px)}
+.art-cube{border-color:#75E8D6;box-shadow:0 0 35px rgba(74,177,221,.2)}
+.contact-link{border-color:#6E8FB5;color:#EAF2FF}
+.contact-bottom a{color:#C8D9F2}
