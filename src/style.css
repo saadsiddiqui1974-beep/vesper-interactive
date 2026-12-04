@@ -171,3 +171,70 @@ body{background:#06070a;color:#f4f6fa}
  .hero-request{min-width:145px;height:39px;padding-left:12px;gap:10px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.hero-request{transition:none}}
+
+
+/* Forest Shadow palette — color-only theme pass */
+:root{
+  color-scheme:dark;
+  --bg:#07140f;
+  --muted:#8b9d8e;
+  --line:rgba(170,207,174,.16);
+  --mint:#79b98b;
+}
+body{background:#07140f;color:#e0ebdf}
+.nav{border-color:rgba(170,207,174,.18);background:rgba(7,20,15,.72)}
+.brand-mark{color:#9acb91;border-color:rgba(154,203,145,.65)}
+.nav-links a,.nav-cta{color:#a9b9a8}
+.nav-links a:hover,.nav-links a.active,.nav-cta:hover{color:#a5c879}
+.nav-cta{border-color:rgba(165,200,121,.38)}
+.nav-cta span,.text-link span,.service-arrow{color:#8fbd78}
+.hero{
+ background:
+  radial-gradient(ellipse at 55% 48%,rgba(38,111,73,.28),transparent 42%),
+  radial-gradient(ellipse at 16% 22%,rgba(82,115,74,.14),transparent 38%),
+  linear-gradient(118deg,#07140f 0%,#0b241d 52%,#050e0a 100%);
+}
+.hero:before{
+ background:
+  radial-gradient(ellipse at 52% 50%,rgba(82,155,99,.13),transparent 37%),
+  linear-gradient(90deg,rgba(7,20,15,.1),transparent 70%);
+}
+.hero-copy .eyebrow,.hero-aside .eyebrow{color:#b1c8ad}
+.hero-copy .live-dot{background:#8fbd78;box-shadow:0 0 10px rgba(143,189,120,.55)}
+.hero h1{color:#edf4e9}
+.hero h1 span{-webkit-text-stroke:1px rgba(165,200,121,.8)}
+.hero .intro,.hero-aside p{color:#a0b19f}
+.hero-aside .aside-index{color:#a5c879}
+.hero-bottom{border-color:rgba(170,207,174,.2);color:#9bad9a}
+.hero-bottom a{color:#d0dfce}
+.hero-bottom b{color:#a5c879}
+.hero-tags{color:#a9bba7}
+.hero-tags i{color:#718a70}
+.hero-request{background:#a5c879;color:#102016}
+.hero-request span{border-color:rgba(16,32,22,.25)}
+.hero-request:hover{background:#c1d99b;color:#102016}
+.manifesto,.contact{background:#0b241d;color:#e0ebdf}
+.manifesto-content .eyebrow,.services-heading .eyebrow,.contact>.eyebrow{color:#9bb79a}
+.manifesto h2,.services h2,.work h2,.contact h2{color:#e5eee1}
+.manifesto-note,.work-intro>p{color:#a1b49f}
+.section-kicker{color:#91a58f;border-color:rgba(170,207,174,.2)}
+.manifesto-foot,.contact-bottom{color:#91a58f;border-color:rgba(170,207,174,.2)}
+.contact-bottom a{color:#c7d8c2}
+.services{background:#07140f}
+.service-list,.service-row{border-color:rgba(170,207,174,.16)}
+.service-no,.service-row p,.work-meta p,.work-meta>span{color:#91a58f}
+.service-row:hover{background:rgba(82,115,74,.08)}
+.work{background:#0a1d16}
+.work-art{background:#102b20}
+.art-one{background:radial-gradient(ellipse at 50% 55%,#245c3d 0%,#102b20 36%,#091710 74%)}
+.art-ring,.art-orbit{border-color:rgba(165,200,121,.68);box-shadow:0 0 45px rgba(82,115,74,.18),inset 0 0 35px rgba(82,115,74,.14)}
+.art-orbit{border-color:rgba(121,185,139,.48)}
+.art-two{background:radial-gradient(ellipse at 50% 45%,#1b4935,#091710 70%)}
+.art-grid-lines{background-image:linear-gradient(rgba(143,189,120,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(143,189,120,.14) 1px,transparent 1px)}
+.art-cube{border-color:#a5c879;box-shadow:0 0 35px rgba(82,115,74,.2)}
+.contact-link{border-color:#779678;color:#e0ebdf}
+.contact-link span{color:#a5c879}
+@media(hover:hover) and (pointer:fine){
+ .service-row:hover{background:rgba(82,115,74,.08)}
+ .contact-link:hover{border-color:#779678}
+}
