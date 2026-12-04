@@ -41,9 +41,9 @@ function buildScene() {
     const phase = new Float32Array(COUNT);
     const sizes = new Float32Array(COUNT);
     const colors = new Float32Array(COUNT * 3);
-    const forestDeep = new THREE.Color('#26734A');
-    const forestEmerald = new THREE.Color('#3D8958');
-    const forestMoss = new THREE.Color('#91BE68');
+    const forestDeep = new THREE.Color('#756BEA');
+    const forestEmerald = new THREE.Color('#438BEB');
+    const forestMoss = new THREE.Color('#70E7D2');
 
     for (let i = 0; i < COUNT; i++) {
       const point = spherePoint(i);
