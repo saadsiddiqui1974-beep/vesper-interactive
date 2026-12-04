@@ -80,12 +80,23 @@ function buildScene() {
           // True 3D distance keeps the interaction on the camera-facing surface only.
           float d = distance(p, uPointer);
           float frontFace = smoothstep(.02, .28, p.z);
-          float influence = (1.0 - smoothstep(.015, .70, d)) * uPointerActive * frontFace;
-          float cavity = pow(influence, 1.45);
-          float rim = smoothstep(.16, .46, d) * (1.0 - smoothstep(.46, .74, d)) * uPointerActive * frontFace;
-          // Stronger, wider localized cavity with a more defined particle ridge.
-          // The front-face mask keeps the far side completely unaffected.
-          p -= normalize(p) * (cavity * .88 - rim * .14);
+          float influence = (1.0 - smoothstep(.015, .58, d)) * uPointerActive * frontFace;
+          float cavity = pow(influence, 1.35);
+          float rim = smoothstep(.12, .34, d) * (1.0 - smoothstep(.34, .62, d)) * uPointerActive * frontFace;
+
+          // Push nearby particles sideways across the sphere surface,
+          // creating a small moving clearance that follows the pointer.
+          vec3 surfaceNormal = normalize(p);
+          vec3 tangentAway = p - uPointer;
+          tangentAway -= surfaceNormal * dot(tangentAway, surfaceNormal);
+          float tangentLength = length(tangentAway);
+          vec3 pushDirection = tangentAway / max(tangentLength, 0.0001);
+          float clearance = (1.0 - smoothstep(.025, .43, d)) * uPointerActive * frontFace;
+          p += pushDirection * clearance * .46;
+
+          // Keep a subtle central depression and a soft particle ridge.
+          // Both effects stay on the camera-facing hemisphere only.
+          p -= surfaceNormal * (cavity * .24 - rim * .075);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = aSize * uPixelRatio * (7.2 / max(1.0, -mv.z));
