@@ -18,8 +18,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run build
+      - name: Build separate Next.js preview
+        run: |
+          mkdir -p preview-app
+          base64 --decode .github/preview/vesper-landing.zip.b64 > /tmp/vesper-preview.zip
+          unzip -q /tmp/vesper-preview.zip -d preview-app
+          cd preview-app/vesper
+          npm install
+          npm run build
+          cd ../..
+          npm install
+          npm run build
+          mkdir -p dist/preview
+          cp -R preview-app/vesper/out/. dist/preview/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
