@@ -80,11 +80,12 @@ function buildScene() {
           // True 3D distance keeps the interaction on the camera-facing surface only.
           float d = distance(p, uPointer);
           float frontFace = smoothstep(.02, .28, p.z);
-          float influence = (1.0 - smoothstep(.015, .48, d)) * uPointerActive * frontFace;
-          float cavity = influence * influence;
-          float rim = smoothstep(.12, .34, d) * (1.0 - smoothstep(.34, .52, d)) * uPointerActive * frontFace;
-          // Pull only the visible surface particles inward; never affect the far side.
-          p -= normalize(p) * (cavity * .52 - rim * .045);
+          float influence = (1.0 - smoothstep(.015, .70, d)) * uPointerActive * frontFace;
+          float cavity = pow(influence, 1.45);
+          float rim = smoothstep(.16, .46, d) * (1.0 - smoothstep(.46, .74, d)) * uPointerActive * frontFace;
+          // Stronger, wider localized cavity with a more defined particle ridge.
+          // The front-face mask keeps the far side completely unaffected.
+          p -= normalize(p) * (cavity * .88 - rim * .14);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = aSize * uPixelRatio * (7.2 / max(1.0, -mv.z));
