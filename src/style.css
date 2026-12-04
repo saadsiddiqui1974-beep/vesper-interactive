@@ -35,3 +35,14 @@ body{background:#06070a;color:#f4f6fa}
 @media(max-width:900px){.hero-copy{left:7vw;top:19%;width:54vw}.hero-aside{right:5vw;top:68%;width:145px}.shape-controls{left:7vw;bottom:105px;max-width:70vw}}
 @media(max-width:650px){.hero{height:auto;min-height:900px}.hero-copy{top:15%;left:7vw;width:86vw}.hero h1{font-size:clamp(64px,15vw,92px)}.hero-aside{top:auto;bottom:31%;left:7vw;right:auto;width:185px}.shape-controls{left:7vw;right:7vw;bottom:105px;max-width:none;gap:6px}.shape-controls button{padding:9px 10px;font-size:8px}.shape-controls .shape-name{width:100%;margin:5px 0 0}.hero-bottom{bottom:24px}.hero-bottom span{max-width:48%}}
 @media(prefers-reduced-motion:reduce){.shape-controls button{transition:none}}
+
+/* Single spherical particle orb */
+.hero{background:#06070a}
+.hero:before{background:radial-gradient(ellipse at 62% 49%,rgba(123,135,152,.12),transparent 36%),radial-gradient(ellipse at 78% 62%,rgba(255,158,94,.045),transparent 28%)}
+.shape-controls{bottom:96px;display:flex;align-items:center;gap:18px}
+.shape-controls .control-label{width:auto;margin:0}
+.shape-controls .shape-name{margin-left:4px;color:#7b8798}
+.shape-controls .pause-control{margin:0;padding:9px 13px;border-color:rgba(210,220,236,.28);background:rgba(8,10,14,.58)}
+.particle-fallback{background:radial-gradient(circle at 62% 48%,transparent 0 17%,rgba(244,246,250,.5) 17.1% 17.25%,rgba(123,135,152,.2) 17.4% 17.55%,transparent 17.8%),radial-gradient(circle at 62% 48%,rgba(255,158,94,.1),transparent 31%)}
+@media(max-width:900px){.shape-controls{left:7vw;bottom:105px}}
+@media(max-width:650px){.shape-controls{left:7vw;right:7vw;bottom:105px;gap:10px}.shape-controls .control-label{width:100%}.shape-controls .shape-name{width:auto;margin:0}.hero-aside{bottom:30%}}
