@@ -33,11 +33,11 @@ jobs:
           let config = fs.readFileSync(configPath, 'utf8');
           if (!/output\s*:\s*['"]export['"]/.test(config)) {
             if (/module\.exports\s*=\s*\{/.test(config)) {
-              config = config.replace(/module\.exports\s*=\s*\{/, (match) => match + "\\n  output: 'export',");
+              config = config.replace(/module\.exports\s*=\s*\{/, (match) => match + "\n  output: 'export',");
             } else if (/export\s+default\s+\{/.test(config)) {
-              config = config.replace(/export\s+default\s+\{/, (match) => match + "\\n  output: 'export',");
+              config = config.replace(/export\s+default\s+\{/, (match) => match + "\n  output: 'export',");
             } else if (/const\s+\w+\s*=\s*\{/.test(config)) {
-              config = config.replace(/(const\s+\w+\s*=\s*\{)/, (match) => match + "\\n  output: 'export',");
+              config = config.replace(/(const\s+\w+\s*=\s*\{)/, (match) => match + "\n  output: 'export',");
             } else {
               throw new Error('Unable to safely add static export setting to Next.js config');
             }
