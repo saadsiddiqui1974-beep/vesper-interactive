@@ -205,3 +205,47 @@ window.addEventListener('pagehide', () => {
   material?.dispose();
   renderer?.dispose();
 }, { once: true });
+
+
+/* Cursor-tracked light: follows the pointer across the entire experience. */
+const cursorAura = document.createElement('div');
+cursorAura.className = 'vesper-cursor-aura';
+cursorAura.setAttribute('aria-hidden', 'true');
+document.body.appendChild(cursorAura);
+
+const cursorStyle = document.createElement('style');
+cursorStyle.textContent = `
+  .vesper-cursor-aura {
+    position:fixed; left:0; top:0; width:390px; height:390px; border-radius:50%;
+    pointer-events:none; z-index:19; opacity:0; transform:translate3d(-50%,-50%,0) scale(.72);
+    background:radial-gradient(circle,rgba(255,158,94,.17) 0%,rgba(255,158,94,.085) 22%,rgba(123,135,152,.055) 43%,transparent 70%);
+    mix-blend-mode:screen; transition:opacity .28s ease,transform .32s cubic-bezier(.2,.75,.25,1);
+    will-change:left,top,transform; contain:strict;
+  }
+  .vesper-cursor-aura.is-visible { opacity:.9; transform:translate3d(-50%,-50%,0) scale(1); }
+  .vesper-cursor-aura.is-over-control { transform:translate3d(-50%,-50%,0) scale(1.32); opacity:1; }
+  @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) {
+    .vesper-cursor-aura { display:none !important; }
+  }
+`;
+document.head.appendChild(cursorStyle);
+
+let auraFrame = 0;
+let auraX = -500, auraY = -500;
+const hoverSelector = 'a,button,.service-row,.work-card,.work-art,.brand,.text-link,.contact-link';
+window.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+  auraX = event.clientX;
+  auraY = event.clientY;
+  if (!auraFrame) auraFrame = requestAnimationFrame(() => {
+    cursorAura.style.left = auraX + 'px';
+    cursorAura.style.top = auraY + 'px';
+    cursorAura.classList.add('is-visible');
+    auraFrame = 0;
+  });
+  cursorAura.classList.toggle('is-over-control', Boolean(event.target.closest?.(hoverSelector)));
+}, { passive:true });
+document.documentElement.addEventListener('pointerleave', () => {
+  cursorAura.classList.remove('is-visible','is-over-control');
+});
+window.addEventListener('blur', () => cursorAura.classList.remove('is-visible','is-over-control'));
