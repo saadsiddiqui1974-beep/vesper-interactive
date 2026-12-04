@@ -7,6 +7,10 @@ const mobile = matchMedia('(max-width: 700px)').matches;
 const COUNT = mobile ? 6000 : 18000;
 let renderer, scene, camera, points, material, raf = 0, resizeObserver, visible = true, paused = false;
 let pointer = new THREE.Vector2(9, 9), pointerActive = 0;
+const pointerRaycaster = new THREE.Raycaster();
+const pointerPlane = new THREE.Plane();
+const pointerPlaneNormal = new THREE.Vector3();
+const pointerHit = new THREE.Vector3();
 
 function seeded(i, salt = 0) {
   const x = Math.sin((i + 1) * 127.1 + salt * 311.7) * 43758.5453;
@@ -76,9 +80,11 @@ function buildScene() {
           p += normalize(p) * pulse;
           vec2 delta = p.xy - uPointer;
           float d = length(delta);
-          float influence = (1.0 - smoothstep(.08, .9, d)) * uPointerActive;
-          vec2 tangent = vec2(-delta.y, delta.x) / max(d, .06);
-          p.xy += normalize(delta + .0001) * influence * .2 + tangent * influence * .12;
+          float influence = (1.0 - smoothstep(.035, .62, d)) * uPointerActive;
+          vec2 away = d > .0001 ? delta / d : vec2(cos(aPhase * 6.283), sin(aPhase * 6.283));
+          float falloff = influence * influence;
+          p.xy += away * falloff * .42;
+          p.z += falloff * .12;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = aSize * uPixelRatio * (7.2 / max(1.0, -mv.z));
@@ -151,9 +157,20 @@ if (webglReady) {
 }
 
 canvas.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
   const rect = canvas.getBoundingClientRect();
-  pointer.set(((event.clientX - rect.left) / rect.width - .5) * 4.4, -((event.clientY - rect.top) / rect.height - .5) * 3.2);
-  pointerActive = 1;
+  const ndc = new THREE.Vector2(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1
+  );
+  pointerRaycaster.setFromCamera(ndc, camera);
+  camera.getWorldDirection(pointerPlaneNormal);
+  pointerPlane.setFromNormalAndCoplanarPoint(pointerPlaneNormal, points.position);
+  if (pointerRaycaster.ray.intersectPlane(pointerPlane, pointerHit)) {
+    const localHit = points.worldToLocal(pointerHit.clone());
+    pointer.set(localHit.x, localHit.y);
+    pointerActive = 1;
+  }
 }, { passive: true });
 canvas.addEventListener('pointerleave', () => { pointerActive = 0; pointer.set(9, 9); });
 
@@ -206,49 +223,3 @@ window.addEventListener('pagehide', () => {
   renderer?.dispose();
 }, { once: true });
 
-
-/* High-contrast pointer halo: a clear gap at the cursor, light only around it. */
-const cursorAura = document.createElement('div');
-cursorAura.className = 'vesper-cursor-aura';
-cursorAura.setAttribute('aria-hidden', 'true');
-document.body.appendChild(cursorAura);
-
-const cursorStyle = document.createElement('style');
-cursorStyle.textContent = `
-  .vesper-cursor-aura {
-    position:fixed; left:0; top:0; width:190px; height:190px; border-radius:50%;
-    pointer-events:none; z-index:19; opacity:0; transform:translate3d(-50%,-50%,0);
-    background:radial-gradient(circle,
-      transparent 0 10%,
-      rgba(255,158,94,.10) 12%,
-      rgba(255,158,94,.42) 19%,
-      rgba(255,158,94,.34) 27%,
-      rgba(255,158,94,.16) 39%,
-      rgba(255,158,94,.045) 49%,
-      transparent 59%);
-    mix-blend-mode:screen; transition:opacity .08s linear;
-    will-change:left,top; contain:strict;
-    filter:blur(1px);
-  }
-  .vesper-cursor-aura.is-visible { opacity:1; }
-  @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) {
-    .vesper-cursor-aura { display:none !important; }
-  }
-`;
-document.head.appendChild(cursorStyle);
-
-let auraFrame = 0;
-let auraX = -500, auraY = -500;
-window.addEventListener('pointermove', event => {
-  if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-  auraX = event.clientX;
-  auraY = event.clientY;
-  if (!auraFrame) auraFrame = requestAnimationFrame(() => {
-    cursorAura.style.left = auraX + 'px';
-    cursorAura.style.top = auraY + 'px';
-    cursorAura.classList.add('is-visible');
-    auraFrame = 0;
-  });
-}, { passive:true });
-document.documentElement.addEventListener('pointerleave', () => cursorAura.classList.remove('is-visible'));
-window.addEventListener('blur', () => cursorAura.classList.remove('is-visible'));
