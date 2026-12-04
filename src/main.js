@@ -2,308 +2,268 @@ import * as THREE from 'three';
 import './style.css';
 
 const canvas = document.querySelector('#scene');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mobile = matchMedia('(max-width: 700px)').matches;
-const COUNT = mobile ? 6000 : 18000;
-let renderer, scene, camera, points, material, raf = 0, resizeObserver, visible = true, paused = false;
-let pointer = new THREE.Vector3(9, 9, 9), pointerActive = 0;
-const pointerRaycaster = new THREE.Raycaster();
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobileQuery = window.matchMedia('(max-width: 700px)');
+let mobile = mobileQuery.matches;
+let renderer, scene, camera, points, material, raf = 0, resizeObserver;
+let pageVisible = !document.hidden;
+let pointerActive = 0;
+const pointer = new THREE.Vector3(9, 9, 9);
+const raycaster = new THREE.Raycaster();
+const pointerPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const pointerHit = new THREE.Vector3();
-const pointerSphere = new THREE.Sphere(new THREE.Vector3(), 1.72);
+const COUNT = mobile ? 36000 : 91000;
+const clamp = THREE.MathUtils.clamp;
 
 function seeded(i, salt = 0) {
-  const x = Math.sin((i + 1) * 127.1 + salt * 311.7) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-// Evenly distribute particles over the original true 3D spherical surface.
-function orbPoint(i) {
-  const y = 1 - (i / (COUNT - 1)) * 2;
-  const rxy = Math.sqrt(Math.max(0, 1 - y * y));
-  const a = i * Math.PI * (3 - Math.sqrt(5));
-  const r = 1.58 + (seeded(i, 1) - .5) * .025;
-  return [Math.cos(a) * rxy * r, y * r, Math.sin(a) * rxy * r];
+  const n = Math.sin((i + 1) * 127.1 + salt * 311.7) * 43758.5453;
+  return n - Math.floor(n);
 }
 function galaxyPoint(i) {
-  const arm = i % 3, t = seeded(i, 7);
-  const radius = .12 + Math.pow(t, .72) * 1.72;
-  const angle = radius * 2.7 + arm * Math.PI * 2 / 3 + (seeded(i, 8) - .5) * .32;
-  const spread = (seeded(i, 9) - .5) * (.12 + radius * .12);
-  return [Math.cos(angle) * radius, spread + Math.sin(radius * 2.1) * .08, Math.sin(angle) * radius * .72];
+  const r0 = Math.pow(seeded(i, 1), .68) * 2.42;
+  const arm = i % 4;
+  const a = r0 * 2.05 + arm * Math.PI * .5 + (seeded(i, 2) - .5) * (.24 + r0 * .055);
+  const thickness = (seeded(i, 3) - .5) * (.055 + r0 * .12);
+  const y = thickness + Math.sin(a * 2.1 + r0) * .035;
+  const x = Math.cos(a) * r0;
+  const z = Math.sin(a) * r0 * .57;
+  return [x, y, z];
+}
+function linePoint(i) {
+  const x = (seeded(i, 4) - .5) * 5.5;
+  const spread = .025 + Math.pow(Math.abs(x) / 2.75, 1.7) * .16;
+  return [x, (seeded(i, 5) - .5) * spread, (seeded(i, 6) - .5) * spread * 1.6];
 }
 function brainPoint(i) {
-  const side = i % 2 ? 1 : -1;
-  const u = seeded(i, 11) * Math.PI * 2;
-  const v = (seeded(i, 12) * 2 - 1) * 1.32;
-  const lobeX = side * (.48 + .48 * Math.cos(v));
-  const lobeY = Math.sin(v) * 1.05;
-  const lobeZ = Math.sin(u) * Math.cos(v) * .78;
-  const fold = .075 * Math.sin(u * 9 + v * 5) + .035 * Math.cos(u * 15 - v * 3);
-  return [lobeX + side * fold, lobeY + fold, lobeZ + fold * Math.sin(u * 4)];
+  const u = seeded(i, 7) * Math.PI * 2;
+  const v = Math.acos(2 * seeded(i, 8) - 1);
+  const ny = Math.cos(v);
+  const radial = Math.sin(v);
+  const side = seeded(i, 9) > .5 ? 1 : -1;
+  const x0 = Math.cos(u) * radial;
+  const z0 = Math.sin(u) * radial;
+  const folds = .055 * Math.sin(u * 13 + v * 7) + .028 * Math.sin(u * 21 - v * 11);
+  let x = x0 * 1.28;
+  let y = ny * .91;
+  let z = z0 * .66 + side * .035;
+  const seam = Math.exp(-Math.pow(z0 / .11, 2));
+  z += side * (.10 + folds * .55) * (1 - seam);
+  x += folds * Math.cos(u * 3);
+  y += folds * Math.sin(u * 2.4);
+  // A smaller cerebellum and tapered brain stem are woven into the same cloud.
+  const part = seeded(i, 10);
+  if (part > .91) {
+    const q = (part - .91) / .09;
+    x = .63 + (seeded(i, 11) - .5) * (.72 - q * .3);
+    y = -.62 - q * .35 + (seeded(i, 12) - .5) * .32;
+    z = (seeded(i, 13) - .5) * .75;
+    const ridges = .045 * Math.sin(x * 28 + y * 17);
+    x += ridges; y += ridges;
+  } else if (part > .86) {
+    x = .12 + (seeded(i, 14) - .5) * .28;
+    y = -1.02 - seeded(i, 15) * .58;
+    z = (seeded(i, 16) - .5) * .25;
+  }
+  return [x, y, z];
 }
-
+function makeColor(i, brain, galaxy) {
+  const violet = new THREE.Color('#7656e9');
+  const blue = new THREE.Color('#62a9ee');
+  const cyan = new THREE.Color('#8be9e3');
+  const mint = new THREE.Color('#6af0c5');
+  const gy = galaxy[1];
+  const r = Math.hypot(galaxy[0], galaxy[2]);
+  let c = violet.clone().lerp(blue, clamp((gy + .16) * 2.8, 0, 1));
+  c.lerp(cyan, clamp((r - .65) / 1.55, 0, 1) * .65);
+  c.lerp(mint, clamp((r - 1.25) / 1.25, 0, 1) * .75);
+  const by = brain[1];
+  const brainColor = violet.clone().lerp(blue, clamp((by + .65) * .9, 0, 1));
+  brainColor.lerp(cyan, clamp((by + .1) * 1.2, 0, 1) * .75);
+  brainColor.lerp(mint, clamp((by - .05) * 1.35, 0, 1) * .92);
+  const glow = Math.exp(-((brain[0] + .72) ** 2 * 13 + (brain[1] + .1) ** 2 * 24 + brain[2] ** 2 * 8));
+  brainColor.lerp(new THREE.Color('#a9fff1'), glow * .92);
+  const mix = c.lerp(brainColor, .45);
+  mix.multiplyScalar(.72 + seeded(i, 17) * .6);
+  return [mix.r, mix.g, mix.b];
+}
 function buildScene() {
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.7));
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !mobile, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.6));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(38, canvas.clientWidth / canvas.clientHeight, .1, 100);
-    camera.position.z = 7.2;
+    camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, .1, 80);
+    camera.position.set(0, 0, 7.6);
 
-    const positions = new Float32Array(COUNT * 3);
-    const galaxyPositions = new Float32Array(COUNT * 3);
-    const brainPositions = new Float32Array(COUNT * 3);
-    const phase = new Float32Array(COUNT);
-    const sizes = new Float32Array(COUNT);
+    const base = new Float32Array(COUNT * 3);
+    const line = new Float32Array(COUNT * 3);
+    const brain = new Float32Array(COUNT * 3);
     const colors = new Float32Array(COUNT * 3);
-    const ringViolet = new THREE.Color('#9A78F4');
-    const ringBlue = new THREE.Color('#536FE8');
-    const ringCyan = new THREE.Color('#42BDEB');
-    const ringMint = new THREE.Color('#70E8D5');
-
+    const sizes = new Float32Array(COUNT);
+    const seeds = new Float32Array(COUNT);
     for (let i = 0; i < COUNT; i++) {
-      const point = orbPoint(i);
-      positions.set(point, i * 3);
-      galaxyPositions.set(galaxyPoint(i), i * 3);
-      brainPositions.set(brainPoint(i), i * 3);
-      phase[i] = seeded(i, 2);
-      sizes[i] = 1.2 + seeded(i, 3) * 1.3;
-      const gradient = THREE.MathUtils.clamp((point[1] / 1.58 + 1) * .5, 0, 1);
-      const color = ringViolet.clone()
-        .lerp(ringBlue, THREE.MathUtils.smoothstep(gradient, .12, .42))
-        .lerp(ringCyan, THREE.MathUtils.smoothstep(gradient, .42, .68))
-        .lerp(ringMint, THREE.MathUtils.smoothstep(gradient, .68, .96));
-      color.multiplyScalar(.92 + seeded(i, 5) * .12);
-      colors.set([color.r, color.g, color.b], i * 3);
+      const g = galaxyPoint(i), l = linePoint(i), b = brainPoint(i);
+      base.set(g, i * 3); line.set(l, i * 3); brain.set(b, i * 3);
+      colors.set(makeColor(i, b, g), i * 3);
+      sizes[i] = 1.0 + seeded(i, 18) * 1.5;
+      seeds[i] = seeded(i, 19);
     }
-
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('aGalaxy', new THREE.BufferAttribute(galaxyPositions, 3));
-    geometry.setAttribute('aBrain', new THREE.BufferAttribute(brainPositions, 3));
-    geometry.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+    geometry.setAttribute('position', new THREE.BufferAttribute(base, 3));
+    geometry.setAttribute('aLine', new THREE.BufferAttribute(line, 3));
+    geometry.setAttribute('aBrain', new THREE.BufferAttribute(brain, 3));
+    geometry.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
     geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
+    geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
     material = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: {
         uTime: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() },
-        uPointer: { value: new THREE.Vector3(9, 9, 9) }, uPointerActive: { value: 0 },
-        uReduced: { value: reducedMotion ? 1 : 0 }, uMorph: { value: 0 }, uMorphFrom: { value: 0 }
+        uMorph: { value: 0 }, uPointer: { value: pointer.clone() },
+        uPointerActive: { value: 0 }, uReduced: { value: reducedMotion ? 1 : 0 }
       },
       vertexShader: `
-        attribute float aPhase; attribute float aSize; attribute vec3 color;
-        attribute vec3 aGalaxy; attribute vec3 aBrain;
+        attribute vec3 aLine; attribute vec3 aBrain; attribute vec3 aColor;
+        attribute float aSize; attribute float aSeed;
         varying vec3 vColor; varying float vAlpha;
-        uniform float uTime; uniform float uPixelRatio; uniform float uMorph; uniform float uMorphFrom;
+        uniform float uTime; uniform float uPixelRatio; uniform float uMorph;
         uniform vec3 uPointer; uniform float uPointerActive; uniform float uReduced;
-        void main(){
-          vColor = color;
-          vec3 p = position;
+        void main() {
+          vColor = aColor;
           float m = clamp(uMorph, 0.0, 2.0);
-          if(m <= 1.0) p = mix(position, aGalaxy, smoothstep(0.0, 1.0, m));
-          else p = mix(aGalaxy, aBrain, smoothstep(1.0, 2.0, m));
-          float pulse = sin(uTime * .65 + aPhase * 6.283) * .012 * (1.0 - uReduced);
-          p += normalize(p) * pulse;
-          // Determine the visible hemisphere in view space, as in the original sphere interaction.
-          vec3 surfaceNormal = normalize(p);
-          vec4 initialViewPos = modelViewMatrix * vec4(p, 1.0);
-          vec3 viewNormal = normalize(mat3(modelViewMatrix) * surfaceNormal);
-          float facingCamera = dot(viewNormal, normalize(-initialViewPos.xyz));
-          float frontFace = smoothstep(.02, .28, facingCamera);
-          float d = distance(p, uPointer);
-          float influence = (1.0 - smoothstep(.015, .58, d)) * uPointerActive * frontFace;
-          float cavity = pow(influence, 1.35);
-          float rim = smoothstep(.12, .34, d) * (1.0 - smoothstep(.34, .62, d)) * uPointerActive * frontFace;
-
-          // Push nearby particles sideways across the sphere surface,
-          // creating a small moving clearance that follows the pointer.
-          vec3 tangentAway = p - uPointer;
-          tangentAway -= surfaceNormal * dot(tangentAway, surfaceNormal);
-          float tangentLength = length(tangentAway);
-          vec3 pushDirection = tangentAway / max(tangentLength, 0.0001);
-          float clearance = (1.0 - smoothstep(.025, .43, d)) * uPointerActive * frontFace;
-          p += pushDirection * clearance * .46;
-
-          // Keep a subtle central depression and a soft particle ridge.
-          // Both effects stay on the camera-facing hemisphere only.
-          p -= surfaceNormal * (cavity * .24 - rim * .075);
+          vec3 p;
+          if (m < 1.0) p = mix(position, aLine, smoothstep(0.0, 1.0, m));
+          else p = mix(aLine, aBrain, smoothstep(1.0, 2.0, m));
+          float breathe = sin(uTime * .8 + aSeed * 6.283) * .009 * (1.0 - uReduced);
+          p += normalize(p + vec3(.0001)) * breathe;
+          vec3 normal = normalize(p + vec3(.0001));
+          float front = smoothstep(-.08, .45, p.z);
+          float d = distance(p.xy, uPointer.xy);
+          float influence = (1.0 - smoothstep(.025, .52, d)) * uPointerActive * front;
+          vec2 away = normalize(p.xy - uPointer.xy + vec2(.0001));
+          p.xy += away * influence * .23;
+          p.z -= influence * .12;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = aSize * uPixelRatio * (7.2 / max(1.0, -mv.z));
-          vAlpha = .92 + .08 * (1.0 - smoothstep(-1.7, 1.7, p.z));
+          float perspective = 7.6 / max(1.0, -mv.z);
+          gl_PointSize = aSize * uPixelRatio * perspective * (1.0 + influence * .9);
+          vAlpha = .76 + .24 * aSeed;
         }`,
       fragmentShader: `
         varying vec3 vColor; varying float vAlpha;
-        void main(){
+        void main() {
           vec2 uv = gl_PointCoord - .5;
           float d = length(uv);
-          if(d > .5) discard;
-          float core = 1.0 - smoothstep(.08, .5, d);
-          float glow = exp(-d * 10.0) * .22;
-          gl_FragColor = vec4(vColor, (core * .88 + glow) * vAlpha);
+          if (d > .5) discard;
+          float core = 1.0 - smoothstep(.04, .48, d);
+          float glow = exp(-d * 10.0) * .35;
+          gl_FragColor = vec4(vColor, (core * .78 + glow) * vAlpha);
         }`
     });
-
     points = new THREE.Points(geometry, material);
-    // Match the reference composition: a smaller, centered orb with a slight lower bias.
-    points.scale.setScalar(mobile ? .82 : .9);
-    points.position.set(mobile ? 0 : .62, mobile ? -.05 : -.12, 0);
+    points.rotation.x = -.12;
     scene.add(points);
-
-
-    const resize = () => {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
-      points.position.set(w < 700 ? 0 : .62, w < 700 ? -.05 : -.12, 0);
-    };
     resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
+    resizeObserver.observe(document.documentElement);
+    resize();
     return true;
   } catch (error) {
-    console.warn('WebGL unavailable; showing static fallback.', error);
-    canvas.classList.add('scene-fallback');
-    document.querySelector('.particle-fallback')?.removeAttribute('hidden');
+    console.error('VESPER WebGL initialisation failed:', error);
+    canvas.classList.add('is-fallback');
     return false;
   }
 }
-
-let currentShape = 0, morphFrom = 0, morphTo = 0, morphStarted = performance.now();
-let manualShapeUntil = 0;
-const shapeButtons = [...document.querySelectorAll('[data-shape]')];
-const shapeNames = ['BREATHING ORB','SPIRAL GALAXY','THINKING MIND'];
-function setShape(index, now = performance.now()) {
-  morphFrom = currentShape;
-  morphTo = index;
-  morphStarted = now;
-  currentShape = index;
-  manualShapeUntil = now + 12000;
-  shapeButtons.forEach((b,i)=>b.classList.toggle('is-active',i===index));
-  const label = shapeNames[index];
-  const name = document.querySelector('#shape-name');
-  const counter = document.querySelector('#state-index');
-  if(name) name.textContent = label;
-  if(counter) counter.textContent = `0${index+1} — ${label}`;
-  if(material) material.uniforms.uMorph.value = index;
+function resize() {
+  if (!renderer || !camera) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.6));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  if (material) material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
 }
-function updateMorph(now) {
-  if(now > manualShapeUntil && now - morphStarted > 6500) {
-    const next = (currentShape + 1) % 3;
-    setShape(next, now);
-    manualShapeUntil = now + 6500;
+let targetMorph = 0;
+function readScroll() {
+  const span = Math.max(1, window.innerHeight * .62);
+  targetMorph = clamp((window.scrollY / span) * 2, 0, 2);
+}
+window.addEventListener('scroll', readScroll, { passive: true });
+window.addEventListener('resize', () => {
+  const nextMobile = mobileQuery.matches;
+  if (nextMobile !== mobile) location.reload();
+  resize();
+  readScroll();
+}, { passive: true });
+function animate(now) {
+  raf = 0;
+  if (!renderer || !pageVisible) return;
+  const t = now * .001;
+  material.uniforms.uTime.value = t;
+  material.uniforms.uMorph.value += (targetMorph - material.uniforms.uMorph.value) * (reducedMotion ? 1 : .045);
+  material.uniforms.uPointer.value.copy(pointer);
+  material.uniforms.uPointerActive.value = pointerActive;
+  if (!reducedMotion) {
+    points.rotation.y = Math.sin(t * .18) * .13;
+    points.rotation.x = -.12 + Math.sin(t * .12) * .035;
   }
-  const t = THREE.MathUtils.clamp((now - morphStarted) / 1800, 0, 1);
-  const eased = t*t*(3-2*t);
-  material.uniforms.uMorph.value = morphFrom + (morphTo - morphFrom) * eased;
+  renderer.render(scene, camera);
+  raf = requestAnimationFrame(animate);
 }
-shapeButtons.forEach(button => button.addEventListener('click',()=>setShape(Number(button.dataset.shape))));
-const pauseButton = document.querySelector('#pause-motion');
-pauseButton?.addEventListener('click', () => {
-  paused = !paused;
-  pauseButton.textContent = paused ? 'RESUME' : 'PAUSE MOTION';
-  pauseButton.setAttribute('aria-pressed', String(paused));
-  if (!paused) startLoop();
-});
-
-function startLoop() {
-  if (raf || !renderer || reducedMotion || paused || !visible) return;
-  const tick = now => {
-    raf = 0;
-    if (!renderer || paused || !visible) return;
-    material.uniforms.uTime.value = now * .001;
-    updateMorph(now);
-    material.uniforms.uPointer.value.copy(pointer);
-    material.uniforms.uPointerActive.value = pointerActive;
-    points.rotation.y = now * .000075;
-    points.rotation.x = Math.sin(now * .00011) * .075;
+function start() {
+  if (!renderer || raf || !pageVisible) return;
+  if (reducedMotion) {
+    material.uniforms.uMorph.value = targetMorph;
     renderer.render(scene, camera);
-    raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
+    return;
+  }
+  raf = requestAnimationFrame(animate);
 }
-
-const webglReady = buildScene();
-if (webglReady) {
-  if (reducedMotion) renderer.render(scene, camera);
-  else startLoop();
-}
-
 canvas.addEventListener('pointermove', event => {
   if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-  const rect = canvas.getBoundingClientRect();
-  const ndc = new THREE.Vector2(
-    ((event.clientX - rect.left) / rect.width) * 2 - 1,
-    -((event.clientY - rect.top) / rect.height) * 2 + 1
-  );
-  pointerRaycaster.setFromCamera(ndc, camera);
-  // Transform the camera ray into orb-local space, then intersect the original sphere.
-  points.updateMatrixWorld(true);
-  const inverse = new THREE.Matrix4().copy(points.matrixWorld).invert();
-  const localRay = pointerRaycaster.ray.clone().applyMatrix4(inverse);
-  const hit = localRay.intersectSphere(pointerSphere, pointerHit);
-  if (hit) {
-    pointer.copy(hit);
+  const ndc = new THREE.Vector2(event.clientX / window.innerWidth * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  if (raycaster.ray.intersectPlane(pointerPlane, pointerHit)) {
+    pointer.copy(pointerHit);
     pointerActive = 1;
-  } else {
-    pointerActive = 0;
-    pointer.set(9, 9, 9);
   }
 }, { passive: true });
 canvas.addEventListener('pointerleave', () => { pointerActive = 0; pointer.set(9, 9, 9); });
-
-const visibility = new IntersectionObserver(entries => {
-  visible = entries[0].isIntersecting;
-  if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
-  else startLoop();
-}, { threshold: .01 });
-visibility.observe(document.querySelector('.hero'));
-
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
-  else startLoop();
+  pageVisible = !document.hidden;
+  if (!pageVisible && raf) { cancelAnimationFrame(raf); raf = 0; }
+  else start();
 });
-
 const menu = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav-links');
-menu?.addEventListener('click', () => {
+menu.addEventListener('click', () => {
   const open = menu.getAttribute('aria-expanded') === 'true';
   menu.setAttribute('aria-expanded', String(!open));
   nav.classList.toggle('is-open', !open);
 });
-nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
   nav.classList.remove('is-open');
   menu.setAttribute('aria-expanded', 'false');
 }));
-
-const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (entry.isIntersecting) { entry.target.classList.add('is-visible'); reveal.unobserve(entry.target); }
-}), { threshold: .14 });
-document.querySelectorAll('.manifesto-content,.services-heading,.service-row,.work-intro,.work-card,.contact>.eyebrow,.contact>h2,.contact-link').forEach(el => {
-  el.classList.add('reveal');
-  reveal.observe(el);
-});
-const links = [...document.querySelectorAll('.nav-links a')];
+const navLinks = [...nav.querySelectorAll('a')];
 const sections = [...document.querySelectorAll('main section[id]')];
-const spy = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (entry.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+const sectionObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (entry.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.hash === '#' + entry.target.id));
 }), { rootMargin: '-35% 0px -55% 0px' });
-sections.forEach(section => spy.observe(section));
-
+sections.forEach(section => sectionObserver.observe(section));
+const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); }
+}), { threshold: .12 });
+document.querySelectorAll('.service-list article,.services-intro,.contact-section h2,.email-link').forEach(el => revealObserver.observe(el));
+buildScene();
+readScroll();
+start();
 window.addEventListener('pagehide', () => {
   if (raf) cancelAnimationFrame(raf);
   resizeObserver?.disconnect();
-  visibility.disconnect();
-  reveal.disconnect();
-  spy.disconnect();
+  sectionObserver.disconnect();
+  revealObserver.disconnect();
   points?.geometry?.dispose();
   material?.dispose();
   renderer?.dispose();
 }, { once: true });
-
