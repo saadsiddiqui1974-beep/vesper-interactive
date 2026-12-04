@@ -162,7 +162,7 @@ function buildScene() {
         }`
     });
     points = new THREE.Points(geometry, material);
-    points.rotation.x = -.12;
+    points.rotation.x = 1.12;
     scene.add(points);
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(document.documentElement);
@@ -208,8 +208,9 @@ function animate(now) {
   material.uniforms.uPointer.value.copy(pointer);
   material.uniforms.uPointerActive.value = pointerActive;
   if (!reducedMotion) {
+    const brainTurn = clamp((material.uniforms.uMorph.value - .7) / .8, 0, 1);
     points.rotation.y = Math.sin(t * .18) * .13;
-    points.rotation.x = -.12 + Math.sin(t * .12) * .035;
+    points.rotation.x = 1.12 * (1 - brainTurn) + .035 * brainTurn + Math.sin(t * .12) * .018;
   }
   renderer.render(scene, camera);
   raf = requestAnimationFrame(animate);
