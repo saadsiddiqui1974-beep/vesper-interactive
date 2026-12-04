@@ -80,11 +80,15 @@ function buildScene() {
           p += normalize(p) * pulse;
           vec2 delta = p.xy - uPointer;
           float d = length(delta);
-          float influence = (1.0 - smoothstep(.035, .62, d)) * uPointerActive;
+          float frontFace = smoothstep(-.18, .72, p.z);
+          float influence = (1.0 - smoothstep(.025, .72, d)) * uPointerActive * frontFace;
           vec2 away = d > .0001 ? delta / d : vec2(cos(aPhase * 6.283), sin(aPhase * 6.283));
-          float falloff = influence * influence;
-          p.xy += away * falloff * .42;
-          p.z += falloff * .12;
+          float cavity = influence * influence;
+          // Push the front-facing particles into the sphere to form a moving dark cavity.
+          // A small outward displacement at the rim gives the hole its particle-lip.
+          float rim = smoothstep(.16, .52, d) * (1.0 - smoothstep(.52, .76, d)) * uPointerActive * frontFace;
+          p.xy += away * (cavity * .30 + rim * .10);
+          p.z -= cavity * 1.05;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = aSize * uPixelRatio * (7.2 / max(1.0, -mv.z));
