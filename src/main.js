@@ -41,7 +41,7 @@ function buildScene() {
     const phase = new Float32Array(COUNT);
     const sizes = new Float32Array(COUNT);
     const colors = new Float32Array(COUNT * 3);
-    const forestDeep = new THREE.Color('#123B2A');
+    const forestDeep = new THREE.Color('#174A35');
     const forestEmerald = new THREE.Color('#26734A');
     const forestMoss = new THREE.Color('#82A85A');
 
@@ -107,7 +107,7 @@ function buildScene() {
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = aSize * uPixelRatio * (7.2 / max(1.0, -mv.z));
-          vAlpha = .74 + .26 * (1.0 - smoothstep(-1.7, 1.7, p.z));
+          vAlpha = .92 + .08 * (1.0 - smoothstep(-1.7, 1.7, p.z));
         }`,
       fragmentShader: `
         varying vec3 vColor; varying float vAlpha;
