@@ -102,8 +102,6 @@ function buildScene() {
         uniform vec3 uPointer; uniform float uPointerActive; uniform float uReduced;
         void main(){
           vColor = color;
-          vec3 target = uMorphFrom < .5 ? position : (uMorphFrom < 1.5 ? aGalaxy : aBrain);
-          vec3 nextTarget = uMorph < .5 ? position : (uMorph < 1.5 ? aGalaxy : aBrain);
           vec3 p = position;
           float m = clamp(uMorph, 0.0, 2.0);
           if(m <= 1.0) p = mix(position, aGalaxy, smoothstep(0.0, 1.0, m));
@@ -177,7 +175,7 @@ function buildScene() {
   }
 }
 
-let currentShape = 0, morphFrom = 0, morphTo = 0, morphStarted = 0;
+let currentShape = 0, morphFrom = 0, morphTo = 0, morphStarted = performance.now();
 let manualShapeUntil = 0;
 const shapeButtons = [...document.querySelectorAll('[data-shape]')];
 const shapeNames = ['BREATHING ORB','SPIRAL GALAXY','THINKING MIND'];
