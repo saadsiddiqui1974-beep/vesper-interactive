@@ -41,9 +41,9 @@ function buildScene() {
     const phase = new Float32Array(COUNT);
     const sizes = new Float32Array(COUNT);
     const colors = new Float32Array(COUNT * 3);
-    const forestDeep = new THREE.Color('#0B241D');
-    const forestEmerald = new THREE.Color('#124B37');
-    const forestMoss = new THREE.Color('#52734A');
+    const forestDeep = new THREE.Color('#123B2A');
+    const forestEmerald = new THREE.Color('#26734A');
+    const forestMoss = new THREE.Color('#82A85A');
 
     for (let i = 0; i < COUNT; i++) {
       const point = spherePoint(i);
@@ -53,7 +53,7 @@ function buildScene() {
       const gradient = THREE.MathUtils.smoothstep((point[1] / 1.72 + 1) * .5, 0, 1);
       const color = forestDeep.clone().lerp(forestEmerald, THREE.MathUtils.smoothstep(gradient, .05, .72))
         .lerp(forestMoss, THREE.MathUtils.smoothstep(gradient, .48, 1));
-      color.multiplyScalar(1.45 + seeded(i, 5) * .22);
+      color.multiplyScalar(2.0 + seeded(i, 5) * .28);
       colors.set([color.r, color.g, color.b], i * 3);
     }
 
