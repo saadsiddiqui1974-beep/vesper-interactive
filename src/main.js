@@ -187,6 +187,10 @@ let targetMorph = 0;
 function readScroll() {
   const span = Math.max(1, window.innerHeight * .62);
   targetMorph = clamp((window.scrollY / span) * 2, 0, 2);
+  if (reducedMotion && material && renderer) {
+    material.uniforms.uMorph.value = targetMorph;
+    renderer.render(scene, camera);
+  }
 }
 window.addEventListener('scroll', readScroll, { passive: true });
 window.addEventListener('resize', () => {
@@ -224,7 +228,8 @@ canvas.addEventListener('pointermove', event => {
   const ndc = new THREE.Vector2(event.clientX / window.innerWidth * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   if (raycaster.ray.intersectPlane(pointerPlane, pointerHit)) {
-    pointer.copy(pointerHit);
+    points.updateMatrixWorld(true);
+    pointer.copy(points.worldToLocal(pointerHit.clone()));
     pointerActive = 1;
   }
 }, { passive: true });
@@ -254,7 +259,10 @@ sections.forEach(section => sectionObserver.observe(section));
 const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
   if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); }
 }), { threshold: .12 });
-document.querySelectorAll('.service-list article,.services-intro,.contact-section h2,.email-link').forEach(el => revealObserver.observe(el));
+document.querySelectorAll('.service-list article,.services-intro,.contact-section h2,.email-link').forEach(el => {
+  el.classList.add('reveal');
+  revealObserver.observe(el);
+});
 buildScene();
 readScroll();
 start();
