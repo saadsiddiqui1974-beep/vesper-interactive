@@ -6,11 +6,10 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width: 700px)').matches;
 const COUNT = mobile ? 6000 : 18000;
 let renderer, scene, camera, points, material, raf = 0, resizeObserver, visible = true, paused = false;
-let pointer = new THREE.Vector2(9, 9), pointerActive = 0;
+let pointer = new THREE.Vector3(9, 9, 9), pointerActive = 0;
 const pointerRaycaster = new THREE.Raycaster();
-const pointerPlane = new THREE.Plane();
-const pointerPlaneNormal = new THREE.Vector3();
 const pointerHit = new THREE.Vector3();
+const pointerSphere = new THREE.Sphere(new THREE.Vector3(), 1.72);
 
 function seeded(i, salt = 0) {
   const x = Math.sin((i + 1) * 127.1 + salt * 311.7) * 43758.5453;
@@ -65,30 +64,27 @@ function buildScene() {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: {
         uTime: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() },
-        uPointer: { value: new THREE.Vector2(9, 9) }, uPointerActive: { value: 0 },
+        uPointer: { value: new THREE.Vector3(9, 9, 9) }, uPointerActive: { value: 0 },
         uReduced: { value: reducedMotion ? 1 : 0 }
       },
       vertexShader: `
         attribute float aPhase; attribute float aSize; attribute vec3 color;
         varying vec3 vColor; varying float vAlpha;
         uniform float uTime; uniform float uPixelRatio;
-        uniform vec2 uPointer; uniform float uPointerActive; uniform float uReduced;
+        uniform vec3 uPointer; uniform float uPointerActive; uniform float uReduced;
         void main(){
           vColor = color;
           vec3 p = position;
           float pulse = sin(uTime * .65 + aPhase * 6.283) * .012 * (1.0 - uReduced);
           p += normalize(p) * pulse;
-          vec2 delta = p.xy - uPointer;
-          float d = length(delta);
-          float frontFace = smoothstep(-.18, .72, p.z);
-          float influence = (1.0 - smoothstep(.025, .72, d)) * uPointerActive * frontFace;
-          vec2 away = d > .0001 ? delta / d : vec2(cos(aPhase * 6.283), sin(aPhase * 6.283));
+          // True 3D distance keeps the interaction on the camera-facing surface only.
+          float d = distance(p, uPointer);
+          float frontFace = smoothstep(.02, .28, p.z);
+          float influence = (1.0 - smoothstep(.015, .48, d)) * uPointerActive * frontFace;
           float cavity = influence * influence;
-          // Push the front-facing particles into the sphere to form a moving dark cavity.
-          // A small outward displacement at the rim gives the hole its particle-lip.
-          float rim = smoothstep(.16, .52, d) * (1.0 - smoothstep(.52, .76, d)) * uPointerActive * frontFace;
-          p.xy += away * (cavity * .30 + rim * .10);
-          p.z -= cavity * 1.05;
+          float rim = smoothstep(.12, .34, d) * (1.0 - smoothstep(.34, .52, d)) * uPointerActive * frontFace;
+          // Pull only the visible surface particles inward; never affect the far side.
+          p -= normalize(p) * (cavity * .52 - rim * .045);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = aSize * uPixelRatio * (7.2 / max(1.0, -mv.z));
@@ -145,7 +141,7 @@ function startLoop() {
     if (!renderer || paused || !visible) return;
     material.uniforms.uTime.value = now * .001;
     material.uniforms.uPointer.value.copy(pointer);
-    material.uniforms.uPointerActive.value += (pointerActive - material.uniforms.uPointerActive.value) * .08;
+    material.uniforms.uPointerActive.value = pointerActive;
     points.rotation.y = now * .000075;
     points.rotation.x = Math.sin(now * .00011) * .075;
     renderer.render(scene, camera);
@@ -168,15 +164,20 @@ canvas.addEventListener('pointermove', event => {
     -((event.clientY - rect.top) / rect.height) * 2 + 1
   );
   pointerRaycaster.setFromCamera(ndc, camera);
-  camera.getWorldDirection(pointerPlaneNormal);
-  pointerPlane.setFromNormalAndCoplanarPoint(pointerPlaneNormal, points.position);
-  if (pointerRaycaster.ray.intersectPlane(pointerPlane, pointerHit)) {
-    const localHit = points.worldToLocal(pointerHit.clone());
-    pointer.set(localHit.x, localHit.y);
+  // Transform the camera ray into orb-local space, then intersect the actual sphere.
+  points.updateMatrixWorld(true);
+  const inverse = new THREE.Matrix4().copy(points.matrixWorld).invert();
+  const localRay = pointerRaycaster.ray.clone().applyMatrix4(inverse);
+  const hit = localRay.intersectSphere(pointerSphere, pointerHit);
+  if (hit) {
+    pointer.copy(hit);
     pointerActive = 1;
+  } else {
+    pointerActive = 0;
+    pointer.set(9, 9, 9);
   }
 }, { passive: true });
-canvas.addEventListener('pointerleave', () => { pointerActive = 0; pointer.set(9, 9); });
+canvas.addEventListener('pointerleave', () => { pointerActive = 0; pointer.set(9, 9, 9); });
 
 const visibility = new IntersectionObserver(entries => {
   visible = entries[0].isIntersecting;
