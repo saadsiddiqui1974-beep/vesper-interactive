@@ -77,9 +77,13 @@ function buildScene() {
           vec3 p = position;
           float pulse = sin(uTime * .65 + aPhase * 6.283) * .012 * (1.0 - uReduced);
           p += normalize(p) * pulse;
-          // True 3D distance keeps the interaction on the camera-facing surface only.
+          // Determine the visible hemisphere in view space, so the interaction
+          // follows whichever part of the rotating sphere is currently facing the camera.
+          vec4 initialViewPos = modelViewMatrix * vec4(p, 1.0);
+          vec3 viewNormal = normalize(mat3(modelViewMatrix) * normalize(p));
+          float facingCamera = dot(viewNormal, normalize(-initialViewPos.xyz));
+          float frontFace = smoothstep(.02, .28, facingCamera);
           float d = distance(p, uPointer);
-          float frontFace = smoothstep(.02, .28, p.z);
           float influence = (1.0 - smoothstep(.015, .58, d)) * uPointerActive * frontFace;
           float cavity = pow(influence, 1.35);
           float rim = smoothstep(.12, .34, d) * (1.0 - smoothstep(.34, .62, d)) * uPointerActive * frontFace;
