@@ -338,3 +338,70 @@ section.work{background:#0A1930!important;color:#EAF2FF!important}
   .hero h1{font-size:clamp(48px,11.5vw,72px);line-height:.98}
   .hero-bottom{bottom:116px!important}
 }
+
+
+/* VESPER — immersive mint/violet generative identity */
+:root{color-scheme:dark;--bg:#05050c;--mint:#a8ffe1;--line:rgba(190,190,255,.15);--muted:#9694b4}
+html,body{background:#05050c;color:#f1efff}
+.nav{background:rgba(7,6,17,.56);border-color:rgba(190,190,255,.16)}
+.brand-mark{color:#a8ffe1}
+.nav-links a:hover,.nav-links a.active,.nav-cta:hover{color:#b7a0ff}
+.nav-cta{border-color:rgba(168,255,225,.35)}
+.nav-cta span,.service-arrow,.contact-link span{color:#a8ffe1}
+.hero{min-height:780px;background:radial-gradient(ellipse at 66% 46%,rgba(84,61,157,.2),transparent 42%),radial-gradient(ellipse at 72% 58%,rgba(73,192,166,.12),transparent 35%),linear-gradient(125deg,#070711,#0b0a1a 55%,#05050c)}
+.hero:before{background:radial-gradient(ellipse at 65% 48%,rgba(154,120,244,.16),transparent 38%),radial-gradient(ellipse at 55% 60%,rgba(93,236,202,.10),transparent 42%)}
+.hero-copy{left:7vw;top:27%;width:min(40vw,540px)}
+.hero-copy .eyebrow,.hero-aside .eyebrow{color:#b9b2d7}
+.hero-copy .live-dot{background:#a8ffe1;box-shadow:0 0 13px rgba(168,255,225,.8)}
+.hero h1{font-size:clamp(58px,7.2vw,104px);font-weight:500;line-height:.94;letter-spacing:-.08em;color:#f4f0ff}
+.hero h1 span{-webkit-text-stroke:1px rgba(174,149,255,.88)}
+.hero .intro,.hero-aside p{color:#aaa5c4}
+.hero-aside{right:7vw;bottom:23%;width:185px}
+.hero-aside .aside-index{color:#a8ffe1}
+#scene{z-index:1}
+.shape-controls{display:flex!important;left:7vw;bottom:112px;z-index:6;gap:8px}
+.shape-controls .control-label{width:100%;font-size:8px;letter-spacing:.18em;color:#827da2}
+.shape-controls button{border:1px solid rgba(189,177,255,.25);background:rgba(12,10,27,.72);color:#bdb6d6;padding:10px 13px;font:8px var(--mono);letter-spacing:.1em}
+.shape-controls button.is-active{border-color:#a8ffe1;color:#a8ffe1;background:rgba(70,205,171,.1)}
+.shape-controls button:hover{border-color:#a8ffe1;color:#a8ffe1}
+.shape-controls .shape-name{color:#b7a0ff}
+.hero-bottom{bottom:70px;border-color:rgba(190,190,255,.16);color:#9792b2}
+.hero-footer{bottom:22px}
+.hero-tags{color:#aaa5c4}
+.hero-request{background:#a8ffe1;color:#08100f}
+.hero-request:hover{background:#c9ffed}
+.manifesto,.contact{background:#0a0917;color:#f1efff}
+.services{background:#070711}
+.work{background:#090817}
+.manifesto h2,.services h2,.work h2,.contact h2{color:#f1efff}
+.manifesto-content .eyebrow,.services-heading .eyebrow,.contact>.eyebrow{color:#a8ffe1}
+.manifesto-note,.work-intro>p,.service-row p,.work-meta p{color:#a49fbd}
+.section-kicker,.manifesto-foot,.contact-bottom{color:#8984a7;border-color:rgba(190,190,255,.15)}
+.service-row{border-color:rgba(190,190,255,.14)}
+.service-arrow{color:#a8ffe1}
+.work-art{background:#100e25}
+.art-one{background:radial-gradient(ellipse at 50% 50%,#236c68,#211742 56%,#0a0917)}
+.art-ring{border-color:#a8ffe1;box-shadow:0 0 55px rgba(112,255,218,.2)}
+.art-orbit{border-color:#a78bfa}
+.art-two{background:radial-gradient(ellipse at 50% 45%,#3b2b70,#0a0917 72%)}
+.art-grid-lines{background-image:linear-gradient(rgba(168,255,225,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(168,255,225,.12) 1px,transparent 1px)}
+.art-cube{border-color:#a8ffe1;box-shadow:0 0 35px rgba(168,255,225,.18)}
+.contact-link{border-color:rgba(168,255,225,.45);color:#f1efff}
+@media(max-width:900px){
+ .hero-copy{left:6vw;top:21%;width:62vw}
+ .hero h1{font-size:clamp(52px,8vw,78px)}
+ .hero-aside{right:6vw;bottom:22%;width:150px}
+ .shape-controls{left:6vw;bottom:112px;max-width:90vw}
+}
+@media(max-width:650px){
+ .hero{min-height:930px;height:auto}
+ .hero-copy{top:15%;left:7vw;width:86vw}
+ .hero h1{font-size:clamp(52px,13vw,76px)}
+ #scene{top:9%;height:75%}
+ .hero-aside{right:7vw;bottom:30%;width:43vw}
+ .shape-controls{left:7vw;right:7vw;bottom:112px;gap:6px}
+ .shape-controls button{padding:9px 9px;font-size:7px}
+ .shape-controls .shape-name{width:100%;margin:5px 0 0}
+ .hero-bottom{bottom:75px}
+ .hero-footer{bottom:20px}
+}
