@@ -124,7 +124,9 @@ function buildScene() {
     });
 
     points = new THREE.Points(geometry, material);
-    points.position.x = mobile ? 0 : .72;
+    // Match the reference composition: a smaller, centered orb with a slight lower bias.
+    points.scale.setScalar(mobile ? .78 : .82);
+    points.position.set(0, mobile ? -.08 : -.16, 0);
     scene.add(points);
 
 
@@ -135,7 +137,7 @@ function buildScene() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
-      points.position.x = w < 700 ? 0 : .72;
+      points.position.set(0, w < 700 ? -.08 : -.16, 0);
     };
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
