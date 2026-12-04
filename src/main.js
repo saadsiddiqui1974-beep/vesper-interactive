@@ -62,7 +62,7 @@ function buildScene() {
         .lerp(ringBlue, THREE.MathUtils.smoothstep(gradient, .08, .34))
         .lerp(ringCyan, THREE.MathUtils.smoothstep(gradient, .34, .66))
         .lerp(ringMint, THREE.MathUtils.smoothstep(gradient, .66, .94));
-      color.multiplyScalar(1.85 + seeded(i, 5) * .18);
+      color.multiplyScalar(1.02 + seeded(i, 5) * .12);
       colors.set([color.r, color.g, color.b], i * 3);
     }
 
