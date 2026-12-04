@@ -25,6 +25,25 @@ jobs:
           unzip -q /tmp/vesper-preview.zip -d preview-app
           cd preview-app/vesper
           npm install
+          node <<'NODE'
+          const fs = require('fs');
+          const candidates = ['next.config.js', 'next.config.mjs', 'next.config.cjs', 'next.config.ts'];
+          const configPath = candidates.find((name) => fs.existsSync(name));
+          if (!configPath) throw new Error('Next.js config file not found in preview project');
+          let config = fs.readFileSync(configPath, 'utf8');
+          if (!/output\s*:\s*['"]export['"]/.test(config)) {
+            if (/module\.exports\s*=\s*\{/.test(config)) {
+              config = config.replace(/module\.exports\s*=\s*\{/, (match) => match + "\\n  output: 'export',");
+            } else if (/export\s+default\s+\{/.test(config)) {
+              config = config.replace(/export\s+default\s+\{/, (match) => match + "\\n  output: 'export',");
+            } else if (/const\s+\w+\s*=\s*\{/.test(config)) {
+              config = config.replace(/(const\s+\w+\s*=\s*\{)/, (match) => match + "\\n  output: 'export',");
+            } else {
+              throw new Error('Unable to safely add static export setting to Next.js config');
+            }
+            fs.writeFileSync(configPath, config);
+          }
+          NODE
           npm run build
           cd ../..
           npm install
