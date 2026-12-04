@@ -41,16 +41,19 @@ function buildScene() {
     const phase = new Float32Array(COUNT);
     const sizes = new Float32Array(COUNT);
     const colors = new Float32Array(COUNT * 3);
-    const white = new THREE.Color('#f4f6fa');
-    const slate = new THREE.Color('#7b8798');
-    const amber = new THREE.Color('#ff9e5e');
+    const forestDeep = new THREE.Color('#0B241D');
+    const forestEmerald = new THREE.Color('#124B37');
+    const forestMoss = new THREE.Color('#52734A');
 
     for (let i = 0; i < COUNT; i++) {
-      positions.set(spherePoint(i), i * 3);
+      const point = spherePoint(i);
+      positions.set(point, i * 3);
       phase[i] = seeded(i, 2);
       sizes[i] = 1.2 + seeded(i, 3) * 1.3;
-      const warm = seeded(i, 4) > .982;
-      const color = warm ? amber : white.clone().lerp(slate, seeded(i, 5) * .32);
+      const gradient = THREE.MathUtils.smoothstep((point[1] / 1.72 + 1) * .5, 0, 1);
+      const color = forestDeep.clone().lerp(forestEmerald, THREE.MathUtils.smoothstep(gradient, .05, .72))
+        .lerp(forestMoss, THREE.MathUtils.smoothstep(gradient, .48, 1));
+      color.multiplyScalar(1.45 + seeded(i, 5) * .22);
       colors.set([color.r, color.g, color.b], i * 3);
     }
 
