@@ -238,3 +238,18 @@ body{background:#07140f;color:#e0ebdf}
  .service-row:hover{background:rgba(82,115,74,.08)}
  .contact-link:hover{border-color:#779678}
 }
+
+
+/* Forest Shadow: explicit final palette overrides */
+html,body{background:#07140f!important;color:#e0ebdf}
+header.nav{background:rgba(7,20,15,.92)!important;border-color:rgba(170,207,174,.2)!important}
+section.hero{background:radial-gradient(ellipse at 55% 48%,rgba(38,111,73,.34),transparent 42%),linear-gradient(118deg,#07140f 0%,#0b241d 52%,#050e0a 100%)!important}
+section.manifesto,section.contact{background:#0b241d!important;color:#e0ebdf!important}
+section.services{background:#07140f!important;color:#e0ebdf!important}
+section.work{background:#0a1d16!important;color:#e0ebdf!important}
+section.manifesto h2,section.services h2,section.work h2,section.contact h2{color:#e5eee1!important}
+section.manifesto .manifesto-note,section.work .work-intro>p{color:#a1b49f!important}
+section .section-kicker,section .manifesto-foot,section .contact-bottom{color:#91a58f!important;border-color:rgba(170,207,174,.2)!important}
+section .contact-link{color:#e0ebdf!important;border-color:#779678!important}
+.hero .hero-request{background:#a5c879!important;color:#102016!important}
+.hero .hero-request:hover{background:#c1d99b!important}
