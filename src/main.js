@@ -157,6 +157,8 @@ function setShape(index) {
     button.setAttribute('aria-pressed', String(i === index));
   });
   document.querySelector('.shape-name').textContent = shapes[index];
+  if (reducedMotion) { material.uniforms.uMorph.value = 1; renderer.render(scene, camera); morphing = false; }
+  else if (paused) { paused = false; pauseButton.textContent = 'PAUSE'; pauseButton.setAttribute('aria-pressed', 'false'); startLoop(); }
 }
 controls.forEach(button => button.addEventListener('click', () => setShape(Number(button.dataset.shape))));
 pauseButton?.addEventListener('click', () => {
