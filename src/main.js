@@ -9,28 +9,22 @@ let renderer, scene, camera, points, material, raf = 0, resizeObserver, visible 
 let pointer = new THREE.Vector3(9, 9, 9), pointerActive = 0;
 const pointerRaycaster = new THREE.Raycaster();
 const pointerHit = new THREE.Vector3();
-let pointerSurface;
+const pointerSphere = new THREE.Sphere(new THREE.Vector3(), 1.72);
 
 function seeded(i, salt = 0) {
   const x = Math.sin((i + 1) * 127.1 + salt * 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
 
-// Organic toroidal particle surface: a rounded, softly irregular ring
-// with a clear open centre, matching the supplied reference.
-const RING_RADIUS = 1.02;
-const TUBE_RADIUS = .56;
-function ringPoint(i) {
-  const u = i * Math.PI * (3 - Math.sqrt(5));
-  const v = seeded(i, 1) * Math.PI * 2;
-  const tube = TUBE_RADIUS + .035 * Math.sin(3 * u + .7) + .018 * Math.cos(5 * u - 2 * v);
-  const major = RING_RADIUS + .025 * Math.sin(4 * u + v);
-  const radial = major + tube * Math.cos(v);
-  return [
-    Math.cos(u) * radial,
-    Math.sin(u) * radial,
-    tube * Math.sin(v)
-  ];
+// Evenly distribute particles over the original true 3D spherical surface.
+function spherePoint(i) {
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const y = 1 - (i / (COUNT - 1)) * 2;
+  const radius = Math.sqrt(Math.max(0, 1 - y * y));
+  const theta = goldenAngle * i;
+  const fine = (seeded(i, 1) - .5) * .018;
+  const r = 1.72 + fine;
+  return [Math.cos(theta) * radius * r, y * r, Math.sin(theta) * radius * r];
 }
 
 function buildScene() {
@@ -53,7 +47,7 @@ function buildScene() {
     const ringMint = new THREE.Color('#70E8D5');
 
     for (let i = 0; i < COUNT; i++) {
-      const point = ringPoint(i);
+      const point = spherePoint(i);
       positions.set(point, i * 3);
       phase[i] = seeded(i, 2);
       sizes[i] = 1.2 + seeded(i, 3) * 1.3;
@@ -89,10 +83,8 @@ function buildScene() {
           vec3 p = position;
           float pulse = sin(uTime * .65 + aPhase * 6.283) * .012 * (1.0 - uReduced);
           p += normalize(p) * pulse;
-          // Use the torus tube normal so pointer interaction stays on the ring surface.
-          vec2 ringDirection = normalize(p.xy);
-          vec3 tubeCenter = vec3(ringDirection * 1.02, 0.0);
-          vec3 surfaceNormal = normalize(p - tubeCenter);
+          // Determine the visible hemisphere in view space, as in the original sphere interaction.
+          vec3 surfaceNormal = normalize(p);
           vec4 initialViewPos = modelViewMatrix * vec4(p, 1.0);
           vec3 viewNormal = normalize(mat3(modelViewMatrix) * surfaceNormal);
           float facingCamera = dot(viewNormal, normalize(-initialViewPos.xyz));
@@ -135,13 +127,6 @@ function buildScene() {
     points.position.x = mobile ? 0 : .72;
     scene.add(points);
 
-    // Invisible torus collider keeps pointer interaction aligned to the hollow ring.
-    pointerSurface = new THREE.Mesh(
-      new THREE.TorusGeometry(RING_RADIUS, TUBE_RADIUS, 32, 120),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false, side: THREE.DoubleSide })
-    );
-    pointerSurface.position.copy(points.position);
-    scene.add(pointerSurface);
 
     const resize = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -151,7 +136,6 @@ function buildScene() {
       camera.updateProjectionMatrix();
       material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
       points.position.x = w < 700 ? 0 : .72;
-      pointerSurface.position.copy(points.position);
     };
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
@@ -202,14 +186,13 @@ canvas.addEventListener('pointermove', event => {
     -((event.clientY - rect.top) / rect.height) * 2 + 1
   );
   pointerRaycaster.setFromCamera(ndc, camera);
-  // Raycast the same torus surface used by the particle sculpture.
+  // Transform the camera ray into orb-local space, then intersect the original sphere.
   points.updateMatrixWorld(true);
-  pointerSurface.rotation.copy(points.rotation);
-  pointerSurface.updateMatrixWorld(true);
-  const hits = pointerRaycaster.intersectObject(pointerSurface, false);
-  if (hits.length) {
-    const inverse = new THREE.Matrix4().copy(points.matrixWorld).invert();
-    pointer.copy(hits[0].point).applyMatrix4(inverse);
+  const inverse = new THREE.Matrix4().copy(points.matrixWorld).invert();
+  const localRay = pointerRaycaster.ray.clone().applyMatrix4(inverse);
+  const hit = localRay.intersectSphere(pointerSphere, pointerHit);
+  if (hit) {
+    pointer.copy(hit);
     pointerActive = 1;
   } else {
     pointerActive = 0;
