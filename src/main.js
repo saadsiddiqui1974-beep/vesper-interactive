@@ -207,7 +207,7 @@ window.addEventListener('pagehide', () => {
 }, { once: true });
 
 
-/* Strong, localized pointer spotlight. No element-triggered hover state. */
+/* High-contrast pointer halo: a clear gap at the cursor, light only around it. */
 const cursorAura = document.createElement('div');
 cursorAura.className = 'vesper-cursor-aura';
 cursorAura.setAttribute('aria-hidden', 'true');
@@ -216,12 +216,19 @@ document.body.appendChild(cursorAura);
 const cursorStyle = document.createElement('style');
 cursorStyle.textContent = `
   .vesper-cursor-aura {
-    position:fixed; left:0; top:0; width:210px; height:210px; border-radius:50%;
+    position:fixed; left:0; top:0; width:190px; height:190px; border-radius:50%;
     pointer-events:none; z-index:19; opacity:0; transform:translate3d(-50%,-50%,0);
-    background:radial-gradient(circle,rgba(255,158,94,.34) 0%,rgba(255,158,94,.22) 12%,rgba(255,158,94,.10) 25%,rgba(123,135,152,.035) 38%,transparent 52%);
-    mix-blend-mode:screen; transition:opacity .12s linear;
+    background:radial-gradient(circle,
+      transparent 0 10%,
+      rgba(255,158,94,.10) 12%,
+      rgba(255,158,94,.42) 19%,
+      rgba(255,158,94,.34) 27%,
+      rgba(255,158,94,.16) 39%,
+      rgba(255,158,94,.045) 49%,
+      transparent 59%);
+    mix-blend-mode:screen; transition:opacity .08s linear;
     will-change:left,top; contain:strict;
-    filter:blur(2px);
+    filter:blur(1px);
   }
   .vesper-cursor-aura.is-visible { opacity:1; }
   @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) {
