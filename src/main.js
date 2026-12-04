@@ -17,14 +17,29 @@ function seeded(i, salt = 0) {
 }
 
 // Evenly distribute particles over the original true 3D spherical surface.
-function spherePoint(i) {
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+function orbPoint(i) {
   const y = 1 - (i / (COUNT - 1)) * 2;
-  const radius = Math.sqrt(Math.max(0, 1 - y * y));
-  const theta = goldenAngle * i;
-  const fine = (seeded(i, 1) - .5) * .018;
-  const r = 1.72 + fine;
-  return [Math.cos(theta) * radius * r, y * r, Math.sin(theta) * radius * r];
+  const rxy = Math.sqrt(Math.max(0, 1 - y * y));
+  const a = i * Math.PI * (3 - Math.sqrt(5));
+  const r = 1.58 + (seeded(i, 1) - .5) * .025;
+  return [Math.cos(a) * rxy * r, y * r, Math.sin(a) * rxy * r];
+}
+function galaxyPoint(i) {
+  const arm = i % 3, t = seeded(i, 7);
+  const radius = .12 + Math.pow(t, .72) * 1.72;
+  const angle = radius * 2.7 + arm * Math.PI * 2 / 3 + (seeded(i, 8) - .5) * .32;
+  const spread = (seeded(i, 9) - .5) * (.12 + radius * .12);
+  return [Math.cos(angle) * radius, spread + Math.sin(radius * 2.1) * .08, Math.sin(angle) * radius * .72];
+}
+function brainPoint(i) {
+  const side = i % 2 ? 1 : -1;
+  const u = seeded(i, 11) * Math.PI * 2;
+  const v = (seeded(i, 12) * 2 - 1) * 1.32;
+  const lobeX = side * (.48 + .48 * Math.cos(v));
+  const lobeY = Math.sin(v) * 1.05;
+  const lobeZ = Math.sin(u) * Math.cos(v) * .78;
+  const fold = .075 * Math.sin(u * 9 + v * 5) + .035 * Math.cos(u * 15 - v * 3);
+  return [lobeX + side * fold, lobeY + fold, lobeZ + fold * Math.sin(u * 4)];
 }
 
 function buildScene() {
@@ -38,6 +53,8 @@ function buildScene() {
     camera.position.z = 7.2;
 
     const positions = new Float32Array(COUNT * 3);
+    const galaxyPositions = new Float32Array(COUNT * 3);
+    const brainPositions = new Float32Array(COUNT * 3);
     const phase = new Float32Array(COUNT);
     const sizes = new Float32Array(COUNT);
     const colors = new Float32Array(COUNT * 3);
@@ -47,21 +64,25 @@ function buildScene() {
     const ringMint = new THREE.Color('#70E8D5');
 
     for (let i = 0; i < COUNT; i++) {
-      const point = spherePoint(i);
+      const point = orbPoint(i);
       positions.set(point, i * 3);
+      galaxyPositions.set(galaxyPoint(i), i * 3);
+      brainPositions.set(brainPoint(i), i * 3);
       phase[i] = seeded(i, 2);
       sizes[i] = 1.2 + seeded(i, 3) * 1.3;
-      const gradient = THREE.MathUtils.clamp((point[1] / 1.62 + 1) * .5, 0, 1);
+      const gradient = THREE.MathUtils.clamp((point[1] / 1.58 + 1) * .5, 0, 1);
       const color = ringViolet.clone()
-        .lerp(ringBlue, THREE.MathUtils.smoothstep(gradient, .08, .34))
-        .lerp(ringCyan, THREE.MathUtils.smoothstep(gradient, .34, .66))
-        .lerp(ringMint, THREE.MathUtils.smoothstep(gradient, .66, .94));
-      color.multiplyScalar(1.02 + seeded(i, 5) * .12);
+        .lerp(ringBlue, THREE.MathUtils.smoothstep(gradient, .12, .42))
+        .lerp(ringCyan, THREE.MathUtils.smoothstep(gradient, .42, .68))
+        .lerp(ringMint, THREE.MathUtils.smoothstep(gradient, .68, .96));
+      color.multiplyScalar(.92 + seeded(i, 5) * .12);
       colors.set([color.r, color.g, color.b], i * 3);
     }
 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('aGalaxy', new THREE.BufferAttribute(galaxyPositions, 3));
+    geometry.setAttribute('aBrain', new THREE.BufferAttribute(brainPositions, 3));
     geometry.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
     geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -71,16 +92,22 @@ function buildScene() {
       uniforms: {
         uTime: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() },
         uPointer: { value: new THREE.Vector3(9, 9, 9) }, uPointerActive: { value: 0 },
-        uReduced: { value: reducedMotion ? 1 : 0 }
+        uReduced: { value: reducedMotion ? 1 : 0 }, uMorph: { value: 0 }, uMorphFrom: { value: 0 }
       },
       vertexShader: `
         attribute float aPhase; attribute float aSize; attribute vec3 color;
+        attribute vec3 aGalaxy; attribute vec3 aBrain;
         varying vec3 vColor; varying float vAlpha;
-        uniform float uTime; uniform float uPixelRatio;
+        uniform float uTime; uniform float uPixelRatio; uniform float uMorph; uniform float uMorphFrom;
         uniform vec3 uPointer; uniform float uPointerActive; uniform float uReduced;
         void main(){
           vColor = color;
+          vec3 target = uMorphFrom < .5 ? position : (uMorphFrom < 1.5 ? aGalaxy : aBrain);
+          vec3 nextTarget = uMorph < .5 ? position : (uMorph < 1.5 ? aGalaxy : aBrain);
           vec3 p = position;
+          float m = clamp(uMorph, 0.0, 2.0);
+          if(m <= 1.0) p = mix(position, aGalaxy, smoothstep(0.0, 1.0, m));
+          else p = mix(aGalaxy, aBrain, smoothstep(1.0, 2.0, m));
           float pulse = sin(uTime * .65 + aPhase * 6.283) * .012 * (1.0 - uReduced);
           p += normalize(p) * pulse;
           // Determine the visible hemisphere in view space, as in the original sphere interaction.
@@ -125,8 +152,8 @@ function buildScene() {
 
     points = new THREE.Points(geometry, material);
     // Match the reference composition: a smaller, centered orb with a slight lower bias.
-    points.scale.setScalar(mobile ? .78 : .82);
-    points.position.set(mobile ? 0 : .72, mobile ? -.08 : -.16, 0);
+    points.scale.setScalar(mobile ? .82 : .9);
+    points.position.set(mobile ? 0 : .62, mobile ? -.05 : -.12, 0);
     scene.add(points);
 
 
@@ -137,7 +164,7 @@ function buildScene() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
-      points.position.set(w < 700 ? 0 : .72, w < 700 ? -.08 : -.16, 0);
+      points.position.set(w < 700 ? 0 : .62, w < 700 ? -.05 : -.12, 0);
     };
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
@@ -150,6 +177,35 @@ function buildScene() {
   }
 }
 
+let currentShape = 0, morphFrom = 0, morphTo = 0, morphStarted = 0;
+let manualShapeUntil = 0;
+const shapeButtons = [...document.querySelectorAll('[data-shape]')];
+const shapeNames = ['BREATHING ORB','SPIRAL GALAXY','THINKING MIND'];
+function setShape(index, now = performance.now()) {
+  morphFrom = currentShape;
+  morphTo = index;
+  morphStarted = now;
+  currentShape = index;
+  manualShapeUntil = now + 12000;
+  shapeButtons.forEach((b,i)=>b.classList.toggle('is-active',i===index));
+  const label = shapeNames[index];
+  const name = document.querySelector('#shape-name');
+  const counter = document.querySelector('#state-index');
+  if(name) name.textContent = label;
+  if(counter) counter.textContent = `0${index+1} — ${label}`;
+  if(material) material.uniforms.uMorph.value = index;
+}
+function updateMorph(now) {
+  if(now > manualShapeUntil && now - morphStarted > 6500) {
+    const next = (currentShape + 1) % 3;
+    setShape(next, now);
+    manualShapeUntil = now + 6500;
+  }
+  const t = THREE.MathUtils.clamp((now - morphStarted) / 1800, 0, 1);
+  const eased = t*t*(3-2*t);
+  material.uniforms.uMorph.value = morphFrom + (morphTo - morphFrom) * eased;
+}
+shapeButtons.forEach(button => button.addEventListener('click',()=>setShape(Number(button.dataset.shape))));
 const pauseButton = document.querySelector('#pause-motion');
 pauseButton?.addEventListener('click', () => {
   paused = !paused;
@@ -164,6 +220,7 @@ function startLoop() {
     raf = 0;
     if (!renderer || paused || !visible) return;
     material.uniforms.uTime.value = now * .001;
+    updateMorph(now);
     material.uniforms.uPointer.value.copy(pointer);
     material.uniforms.uPointerActive.value = pointerActive;
     points.rotation.y = now * .000075;
