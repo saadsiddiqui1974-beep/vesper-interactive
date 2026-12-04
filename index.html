@@ -1,56 +1,68 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#06070a"><meta name="description" content="VESPER — a generative particle sculpture and interactive digital experience.">
-<title>VESPER — Generative Form</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070b">
+<meta name="description" content="VESPER — a living interface shaped by light, presence and motion.">
+<title>VESPER — Reads Presence, in Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="noise" aria-hidden="true"></div>
+<div class="page-grain" aria-hidden="true"></div>
+<div class="frame-outline" aria-hidden="true"></div>
 <header class="nav">
-  <a class="brand" href="#home"><span class="brand-mark">✳</span><span>Vesper</span></a>
-  <nav class="nav-links" aria-label="Main navigation"><a class="active" href="#home">Home</a><a href="#services">Services</a><a href="#work">Works</a><a href="#about">About</a></nav>
-  <a class="nav-cta" href="#contact">Contact Us <span>↗</span></a>
-  <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><i></i><i></i></button>
+  <a class="brand" href="#home" aria-label="Vesper home"><span class="brand-mark">✳</span><span>Vesper</span></a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a class="active" href="#home">Home</a><a href="#services">Services</a><a href="#works">Works</a><a href="#about">About</a>
+  </nav>
+  <a class="nav-cta" href="#contact">Contact Us <span>·</span></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><i></i><i></i></button>
 </header>
+<div class="scene-halo" aria-hidden="true"></div>
+<canvas id="scene" aria-label="A living field of particles transforming from a spiral galaxy into a three-dimensional brain."></canvas>
 <main>
-<section class="hero" id="home">
-  <canvas id="scene" aria-label="Three-dimensional particle sculpture morphing between an orb, spiral galaxy and abstract brain."></canvas>
-  <div class="particle-fallback" hidden aria-hidden="true"></div>
-  <div class="hero-copy">
-    <p class="eyebrow"><span class="live-dot"></span> VESPER / A LIVING SYSTEM</p>
-    <h1>Thought<br>made <span>visible.</span></h1>
-    <p class="intro">A field of light. Three states of being. One continuous, responsive intelligence.</p>
-  </div>
-  <aside class="hero-aside">
-    <span class="eyebrow">REAL-TIME / WEBGL</span>
-    <p>Light gathers, unfolds and reorganises itself around your presence.</p>
-    <span class="aside-index" id="state-index">01 — BREATHING ORB</span>
-  </aside>
-  <div class="shape-controls" aria-label="Sculpture states">
-    <span class="control-label">EXPLORE THE FORM</span>
-    <button type="button" data-shape="0" class="is-active">01 ORB</button>
-    <button type="button" data-shape="1">02 GALAXY</button>
-    <button type="button" data-shape="2">03 MIND</button>
-    <span class="shape-name" id="shape-name">BREATHING ORB</span>
-  </div>
-  <div class="hero-bottom">
-    <span>ONE FIELD OF PARTICLES — CONSTANTLY BECOMING SOMETHING ELSE.</span>
-    <span class="hero-coordinates">VESPER / 001</span>
-    <a href="#about">DISCOVER THE SYSTEM <b>↓</b></a>
-  </div>
-  <div class="hero-footer">
-    <div class="hero-tags"><span>[ LIGHT ]</span><i>·</i><span>[ FORM ]</span><i>·</i><span>[ INTELLIGENCE ]</span></div>
-    <a class="hero-request" href="#contact">Enter the field <span>↗</span></a>
-  </div>
-</section>
-<section class="manifesto section-pad" id="about"><div class="section-kicker"><span>01 / ABOUT</span><span>BUILT TO BE FELT</span></div><div class="manifesto-content"><p class="eyebrow">BEYOND THE STATIC SCREEN</p><h2>The web should<br>feel <em>alive.</em></h2><p class="manifesto-note">We combine considered design, precise engineering and purposeful motion to create experiences that invite people to explore — not just scroll past.</p></div><div class="manifesto-foot"><span>DESIGN / ENGINEERING / MOTION</span><span>SCROLL IS PART OF THE STORY ↘</span></div></section>
-<section class="services section-pad" id="services"><div class="section-kicker"><span>02 / PROCESS</span><span>THOUGHTFUL BY DESIGN</span></div><div class="services-heading"><p class="eyebrow">OUR PRACTICE</p><h2>Digital, with<br><em>intention.</em></h2></div><div class="service-list">
-<article class="service-row"><span class="service-no">01</span><div><h3>Shape the idea</h3><p>Find the visual language and define the interaction.</p></div><span class="service-arrow">↗</span></article>
-<article class="service-row"><span class="service-no">02</span><div><h3>Build the system</h3><p>Procedural geometry, custom shaders and responsive code.</p></div><span class="service-arrow">↗</span></article>
-<article class="service-row"><span class="service-no">03</span><div><h3>Refine the motion</h3><p>Make every transition feel deliberate, fluid and useful.</p></div><span class="service-arrow">↗</span></article></div></section>
-<section class="work section-pad" id="work"><div class="section-kicker"><span>03 / SHOWCASE</span><span>EXPERIMENTS IN FORM</span></div><div class="work-intro"><h2>Curiosity<br>made <em>visible.</em></h2><p>One spherical particle system. A study of depth, rotation, light and space.</p></div><div class="work-grid"><article class="work-card work-card-large"><div class="work-art art-one"><div class="art-ring"></div><div class="art-orbit"></div><span>FORM / 001</span></div><div class="work-meta"><div><h3>Fluid identities</h3><p>Generative geometry / Motion</p></div><span>01 ↗</span></div></article><article class="work-card"><div class="work-art art-two"><div class="art-grid-lines"></div><div class="art-cube"></div><span>SPACE / 002</span></div><div class="work-meta"><div><h3>Digital spaces</h3><p>Web / Interaction</p></div><span>02 ↗</span></div></article></div></section>
-<section class="contact section-pad" id="contact"><div class="section-kicker"><span>04 / CONTACT</span><span>OPEN FOR SELECT PROJECTS</span></div><p class="eyebrow">HAVE SOMETHING IN MIND?</p><h2>Let's make<br>it <em>move.</em></h2><a class="contact-link" href="mailto:hello@vesper.studio">hello@vesper.studio <span>↗</span></a><div class="contact-bottom"><span>VESPER — INDEPENDENT DIGITAL STUDIO</span><a href="#home">BACK TO TOP ↑</a><span>© 2026</span></div></section>
-</main><script type="module" src="/src/main.js"></script></body></html>
+  <section class="hero" id="home">
+    <div class="hero-title"><p class="eyebrow"><span class="live-dot"></span> VESPER / A LIVING INTERFACE</p><h1>Reads presence,<br>in motion</h1></div>
+    <p class="hero-caption">Every particle here is a reply to you — pointer, scroll and dwell, read live and answered as pure, drawn motion.</p>
+    <div class="stats" aria-label="System performance">
+      <div class="stat"><strong>91k</strong><span>Live particles</span></div>
+      <div class="stat"><strong>8.3</strong><span>Frame budget ms</span></div>
+      <div class="stat"><strong>0.9</strong><span>Cold start secs</span></div>
+      <div class="stat"><strong>60</strong><span>Frames per sec</span></div>
+    </div>
+  </section>
+  <section class="brain-section" id="about">
+    <p class="brain-heading">Motion instead<br>of chrome</p>
+    <p class="microcopy microcopy-left">POINT COUNTS, TESSELLATION AND PIXEL RATIO.<br>STEP DOWN BY DEVICE, NEVER BY FRAME RATE.</p>
+    <p class="microcopy microcopy-right">REDUCED-MOTION<br>HONOURED ACROSS THE<br>PAGE</p>
+    <div class="brain-title">Reads<br>presence, in<br>motion</div>
+    <a class="request-button" href="#contact">Send Request <span>✳</span></a>
+  </section>
+  <section class="interface-section" id="works">
+    <div class="interface-panel">
+      <div class="interface-copy"><p class="eyebrow dark-eyebrow">A STUDY IN HUMAN-CENTRED MOTION</p><h2>A living interface</h2><p>Technology should respond with clarity, intention and a little wonder.</p></div>
+      <div class="portrait-art" role="img" aria-label="Abstract portrait silhouette against a cyan light"></div>
+    </div>
+  </section>
+  <section class="services-section" id="services">
+    <div class="section-label"><span>01 / SERVICES</span><span>DESIGN THAT RESPONDS</span></div>
+    <div class="services-intro"><p class="eyebrow">WHAT WE DO</p><h2>Digital experiences<br>with <em>presence.</em></h2></div>
+    <div class="service-list">
+      <article><span>01</span><div><h3>Generative experiences</h3><p>Procedural visuals, custom shaders and interactive forms.</p></div><b>↗</b></article>
+      <article><span>02</span><div><h3>Creative development</h3><p>Thoughtful front-end engineering with performance at its core.</p></div><b>↗</b></article>
+      <article><span>03</span><div><h3>Motion systems</h3><p>Transitions and interactions that feel natural, not decorative.</p></div><b>↗</b></article>
+    </div>
+  </section>
+  <section class="contact-section" id="contact">
+    <div class="section-label"><span>02 / CONTACT</span><span>OPEN FOR SELECT PROJECTS</span></div>
+    <p class="eyebrow">HAVE SOMETHING IN MIND?</p><h2>Make it<br><em>move.</em></h2>
+    <a class="email-link" href="mailto:hello@vesper.studio">hello@vesper.studio <span>↗</span></a>
+    <footer><span>VESPER — INDEPENDENT DIGITAL STUDIO</span><a href="#home">BACK TO TOP ↑</a><span>© 2026</span></footer>
+  </section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
