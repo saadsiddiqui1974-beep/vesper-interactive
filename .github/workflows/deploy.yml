@@ -131,6 +131,7 @@ jobs:
           };
           module.exports = nextConfig;
           `;
+          fs.writeFileSync(file, config);
           NODE
           npm install
           npm run build
