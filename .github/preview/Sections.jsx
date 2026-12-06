@@ -24,6 +24,7 @@ export function Navbar(){
     <motion.span initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{delay:.7,duration:.5}} className="absolute mt-24 font-mono text-[9px] tracking-[.32em] text-slate-500">WEB DEVELOPMENT / CREATIVE CODE</motion.span>
    </motion.div>}
   </AnimatePresence>
+  <style jsx global>{`canvas { transform: translateY(44px); }`}</style>
   <motion.header initial={{opacity:0,y:-18}} animate={{opacity:1,y:0}} transition={{duration:.8,ease}} className="fixed inset-x-3 top-3 z-50 mx-auto max-w-6xl sm:inset-x-4 sm:top-4">
   <nav className="glass relative flex min-h-[66px] items-center justify-between gap-3 overflow-hidden rounded-full border border-slate-300/10 bg-[#080b14]/80 px-4 py-2.5 shadow-[0_14px_50px_rgba(0,0,0,.28)] backdrop-blur-2xl sm:px-6">
    <a href="#top" className="group flex shrink-0 items-center gap-2.5 font-bold tracking-[.12em] text-white"><span className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/[.06] font-mono text-sm tracking-tight transition duration-300 group-hover:border-sky-300/50 group-hover:bg-sky-300/10 group-hover:text-sky-200">&lt;/&gt;</span><span>SAAD<span className="text-sky-300">.DEV</span></span></a>
