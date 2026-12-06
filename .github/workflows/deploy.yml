@@ -26,6 +26,21 @@ jobs:
           cd app-source/vesper
           node <<'NODE'
           const fs = require('fs');
+          const file = 'components/ParticleField.jsx';
+          let source = fs.readFileSync(file, 'utf8');
+          const before = 'Math.min(1, s.viewport.width / 8.5)';
+          const after = 'Math.min(1, s.viewport.width / 8.5) * 1.12';
+          if (source.includes(after)) {
+            console.log('Sculpture is already 12% larger');
+          } else {
+            const matches = source.split(before).length - 1;
+            if (matches !== 1) throw new Error(`Expected one sculpture scale expression, found ${matches}`);
+            source = source.replace(before, after);
+            fs.writeFileSync(file, source);
+          }
+          NODE
+          node <<'NODE'
+          const fs = require('fs');
           const file = 'next.config.js';
           let config = fs.readFileSync(file, 'utf8');
           config = config.replace(/module\.exports\s*=\s*\{/, "module.exports = {\n  output: 'export',\n  basePath: '/vesper-interactive',");
