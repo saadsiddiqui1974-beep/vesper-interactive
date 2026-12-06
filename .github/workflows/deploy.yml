@@ -18,41 +18,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build separate Next.js preview
+          cache: npm
+      - name: Extract Claude VESPER project
         run: |
-          mkdir -p preview-app
-          base64 --decode .github/preview/vesper-landing.zip.b64 > /tmp/vesper-preview.zip
-          unzip -q /tmp/vesper-preview.zip -d preview-app
-          cd preview-app/vesper
-          npm install
+          mkdir -p app-source
+          base64 --decode .github/preview/vesper-landing.zip.b64 > /tmp/vesper-landing.zip
+          unzip -q /tmp/vesper-landing.zip -d app-source
+          cd app-source/vesper
           node <<'NODE'
           const fs = require('fs');
-          const candidates = ['next.config.js', 'next.config.mjs', 'next.config.cjs', 'next.config.ts'];
-          const configPath = candidates.find((name) => fs.existsSync(name));
-          if (!configPath) throw new Error('Next.js config file not found in preview project');
-          let config = fs.readFileSync(configPath, 'utf8');
-          if (!/output\s*:\s*['"]export['"]/.test(config)) {
-            if (/module\.exports\s*=\s*\{/.test(config)) {
-              config = config.replace(/module\.exports\s*=\s*\{/, (match) => match + "\n  output: 'export',");
-            } else if (/export\s+default\s+\{/.test(config)) {
-              config = config.replace(/export\s+default\s+\{/, (match) => match + "\n  output: 'export',");
-            } else if (/const\s+\w+\s*=\s*\{/.test(config)) {
-              config = config.replace(/(const\s+\w+\s*=\s*\{)/, (match) => match + "\n  output: 'export',");
-            } else {
-              throw new Error('Unable to safely add static export setting to Next.js config');
-            }
-            fs.writeFileSync(configPath, config);
-          }
+          const file = 'next.config.js';
+          let config = fs.readFileSync(file, 'utf8');
+          config = config.replace(/module\\.exports\\s*=\\s*\\{/, "module.exports = {\\n  output: 'export',\\n  basePath: '/vesper-interactive',");
+          if (!config.includes("basePath: '/vesper-interactive'")) throw new Error('Could not configure GitHub Pages basePath');
+          fs.writeFileSync(file, config);
           NODE
-          npm run build
-          cd ../..
           npm install
           npm run build
-          mkdir -p dist/preview
-          cp -R preview-app/vesper/out/. dist/preview/
+          mkdir -p ../../dist
+          cp -R out/. ../../dist/
+          touch ../../dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: app-source/dist
   deploy:
     environment:
       name: github-pages
