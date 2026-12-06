@@ -29,9 +29,9 @@ jobs:
           const file = 'components/ParticleField.jsx';
           let source = fs.readFileSync(file, 'utf8');
           const before = 'Math.min(1, s.viewport.width / 8.5)';
-          const after = 'Math.min(1, s.viewport.width / 8.5) * 1.12';
+          const after = 'Math.min(1, s.viewport.width / 8.5) * 1.21';
           if (source.includes(after)) {
-            console.log('Sculpture is already 12% larger');
+            console.log('Sculpture is already 21% larger');
           } else {
             const matches = source.split(before).length - 1;
             if (matches !== 1) throw new Error(`Expected one sculpture scale expression, found ${matches}`);
