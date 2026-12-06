@@ -28,6 +28,11 @@ jobs:
           const fs = require('fs');
           const path = require('path');
 
+          console.log('SOURCE FILES:', fs.readdirSync('app').join(', '));
+          for (const f of ['app/page.jsx','app/page.tsx','app/layout.jsx','app/globals.css']) {
+            if (fs.existsSync(f)) console.log('SOURCE DUMP ' + f + ':\\n' + fs.readFileSync(f,'utf8').slice(0,14000));
+          }
+
           // Apply the requested brand consistently to the actual Next.js source.
           for (const root of ['app', 'components']) {
             function walk(dir) {
