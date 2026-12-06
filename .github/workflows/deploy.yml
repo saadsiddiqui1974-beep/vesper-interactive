@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - name: Extract Claude VESPER project
+      - name: Extract and build Claude VESPER project
         run: |
           mkdir -p app-source
           base64 --decode .github/preview/vesper-landing.zip.b64 > /tmp/vesper-landing.zip
@@ -29,7 +28,7 @@ jobs:
           const fs = require('fs');
           const file = 'next.config.js';
           let config = fs.readFileSync(file, 'utf8');
-          config = config.replace(/module\\.exports\\s*=\\s*\\{/, "module.exports = {\\n  output: 'export',\\n  basePath: '/vesper-interactive',");
+          config = config.replace(/module\.exports\s*=\s*\{/, "module.exports = {\n  output: 'export',\n  basePath: '/vesper-interactive',");
           if (!config.includes("basePath: '/vesper-interactive'")) throw new Error('Could not configure GitHub Pages basePath');
           fs.writeFileSync(file, config);
           NODE
@@ -40,7 +39,7 @@ jobs:
           touch ../../dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app-source/dist
+          path: dist
   deploy:
     environment:
       name: github-pages
