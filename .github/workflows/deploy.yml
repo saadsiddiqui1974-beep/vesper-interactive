@@ -52,7 +52,7 @@ jobs:
           const file = 'components/ParticleField.jsx';
           let source = fs.readFileSync(file, 'utf8');
           const before = 'Math.min(1, s.viewport.width / 8.5)';
-          const after = 'Math.min(1, s.viewport.width / 8.5) * 1.21';
+          const after = 'Math.min(1, s.viewport.width / 8.5) * 1.30';
           if (source.includes(after)) {
             console.log('Sculpture is already 21% larger');
           } else {
