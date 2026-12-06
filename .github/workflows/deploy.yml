@@ -124,7 +124,7 @@ jobs:
           const fs = require('fs');
           const file = 'next.config.js';
           let config = fs.readFileSync(file, 'utf8');
-          config = config.replace(/module\\.exports\\s*=\\s*\\{/, "module.exports = {\\n  output: 'export',\\n  basePath: '/vesper-interactive',");
+          config = config.replace(/module\.exports\s*=\s*\{/, "module.exports = {\n  output: 'export',\n  basePath: '/vesper-interactive',");
           if (!config.includes("basePath: '/vesper-interactive'")) throw new Error('Could not configure GitHub Pages basePath');
           fs.writeFileSync(file, config);
           NODE
