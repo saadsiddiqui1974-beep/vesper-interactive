@@ -27,20 +27,12 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const path = require('path');
-
-          for (const f of ['components/Sections.jsx','components/Sections.js','components/Sections.tsx']) { if (fs.existsSync(f)) console.log('SECTIONS DUMP ' + f + ':\\n' + fs.readFileSync(f,'utf8').slice(0,26000)); }
-                    console.log('SOURCE FILES:', fs.readdirSync('app').join(', '));
-          for (const f of ['app/page.jsx','app/page.tsx','app/layout.jsx','app/globals.css']) {
-            if (fs.existsSync(f)) console.log('SOURCE DUMP ' + f + ':\\n' + fs.readFileSync(f,'utf8').slice(0,14000));
-          }
-
-          // Apply the requested brand consistently to the actual Next.js source.
           for (const root of ['app', 'components']) {
             function walk(dir) {
               for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
                 const full = path.join(dir, entry.name);
                 if (entry.isDirectory()) walk(full);
-                else if (/\.(jsx|js|tsx|ts|css|json)$/.test(entry.name)) {
+                else if (/\\.(jsx|js|tsx|ts|css|json)$/.test(entry.name)) {
                   const original = fs.readFileSync(full, 'utf8');
                   const updated = original.replace(/VESPER/g, 'SAAD.DEV').replace(/Vesper/g, 'Saad.dev');
                   if (updated !== original) fs.writeFileSync(full, updated);
@@ -49,68 +41,12 @@ jobs:
             }
             walk(root);
           }
-
-          // Add clear web-development identity without changing the particle scene.
           const layoutPath = 'app/layout.jsx';
           let layout = fs.readFileSync(layoutPath, 'utf8');
-          const brandBar = `
-            <header className="saad-dev-bar" aria-label="SAAD.DEV web development">
-              <a className="saad-dev-mark" href="#top" aria-label="SAAD.DEV home">
-                <span className="saad-dev-code">&lt;/&gt;</span>
-                <span>SAAD<span className="saad-dev-dot">.DEV</span></span>
-              </a>
-              <span className="saad-dev-speciality">WEB DEVELOPMENT <i>·</i> UI <i>·</i> INTERACTIVE 3D</span>
-            </header>
-          `;
-          if (!layout.includes('saad-dev-bar')) {
-            if (!layout.includes('</body>')) throw new Error('Could not find body closing tag in app/layout.jsx');
-            layout = layout.replace('</body>', brandBar + '</body>');
-            fs.writeFileSync(layoutPath, layout);
-          }
-
-          const cssPath = 'app/globals.css';
-          let css = fs.readFileSync(cssPath, 'utf8');
-          if (!css.includes('.saad-dev-bar')) {
-            css += `
-
-          /* SAAD.DEV web-development identity */
-          .saad-dev-bar {
-            position: fixed; inset: 0 0 auto 0; z-index: 10000;
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 18px; padding: 20px clamp(20px, 4vw, 64px);
-            pointer-events: none; color: #f4f1e9;
-            font-family: Arial, Helvetica, sans-serif;
-            text-shadow: 0 1px 14px rgba(0,0,0,.35);
-          }
-          .saad-dev-mark {
-            display: inline-flex; align-items: center; gap: 10px;
-            color: inherit; text-decoration: none; font-size: 14px;
-            font-weight: 800; letter-spacing: .13em; pointer-events: auto;
-          }
-          .saad-dev-code {
-            display: grid; place-items: center; width: 34px; height: 34px;
-            border: 1px solid rgba(255,255,255,.38); border-radius: 10px;
-            font-family: monospace; font-size: 13px; letter-spacing: -.08em;
-            background: rgba(10,12,12,.28); backdrop-filter: blur(12px);
-          }
-          .saad-dev-dot { color: #a6d7bd; }
-          .saad-dev-speciality {
-            padding: 9px 13px; border: 1px solid rgba(255,255,255,.2);
-            border-radius: 999px; background: rgba(10,12,12,.28);
-            backdrop-filter: blur(12px); font-family: monospace;
-            font-size: 9px; letter-spacing: .14em; white-space: nowrap;
-          }
-          .saad-dev-speciality i { color: #a6d7bd; font-style: normal; padding: 0 5px; }
-          @media (max-width: 560px) {
-            .saad-dev-bar { padding: 14px 16px; }
-            .saad-dev-mark { font-size: 12px; gap: 7px; }
-            .saad-dev-code { width: 30px; height: 30px; }
-            .saad-dev-speciality { font-size: 7px; letter-spacing: .07em; padding: 8px; }
-          }
-          `;
-            fs.writeFileSync(cssPath, css);
-          }
+          layout = layout.replace(/export const metadata = \\{[^}]*\\};/, "export const metadata = { title: 'Saad Developer — Web Development & Interactive 3D', description: 'Custom websites, thoughtful interfaces and interactive digital experiences by Saad Developer.' };");
+          fs.writeFileSync(layoutPath, layout);
           NODE
+          cp ../../.github/preview/Sections.jsx components/Sections.jsx
           node <<'NODE'
           const fs = require('fs');
           const file = 'components/ParticleField.jsx';
