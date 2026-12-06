@@ -57,7 +57,7 @@ const skillGroups=[
  {id:'workflow',label:'Workflow',skills:['Git','GitHub','Responsive UI']}
 ];
 const skillMeta={
- React:['01','Component-driven interfaces','FRONTEND'], 'Next.js':['02','Modern React applications','FRONTEND'], JavaScript:['03','Interactive web experiences','LANGUAGE'], TypeScript:['04','Typed application code','LANGUAGE'], HTML5:['05','Semantic page structure','FOUNDATION'], CSS3:['06','Responsive visual systems','FOUNDATION'], 'Tailwind CSS':['07','Utility-first styling','STYLING'], Three.js:['08','Real-time 3D in the browser','3D'], WebGL:['09','GPU-powered visuals','3D'], 'Framer Motion':['10','Interface and scroll motion','MOTION'], GSAP:['11','Timeline-based animation','MOTION'], Git:['12','Version control','WORKFLOW'], GitHub:['13','Code hosting and collaboration','WORKFLOW'], 'Responsive UI':['14','Layouts across screen sizes','PRACTICE']
+ React:['01','Component-driven interfaces','FRONTEND'], 'Next.js':['02','Modern React applications','FRONTEND'], JavaScript:['03','Interactive web experiences','LANGUAGE'], TypeScript:['04','Typed application code','LANGUAGE'], HTML5:['05','Semantic page structure','FOUNDATION'], CSS3:['06','Responsive visual systems','FOUNDATION'], 'Tailwind CSS':['07','Utility-first styling','STYLING'], 'Three.js':['08','Real-time 3D in the browser','3D'], WebGL:['09','GPU-powered visuals','3D'], 'Framer Motion':['10','Interface and scroll motion','MOTION'], GSAP:['11','Timeline-based animation','MOTION'], Git:['12','Version control','WORKFLOW'], GitHub:['13','Code hosting and collaboration','WORKFLOW'], 'Responsive UI':['14','Layouts across screen sizes','PRACTICE']
 };
 export function Metrics(){
  const [filter,setFilter]=useState('all'), reduced=useReducedMotion();
