@@ -123,14 +123,14 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const file = 'next.config.js';
-          let config = fs.readFileSync(file, 'utf8');
-          if (!config.includes("basePath: '/vesper-interactive'")) {
-            const match = config.match(/(module\\.exports\\s*=\\s*\\{|const\\s+\\w+\\s*=\\s*\\{|export\\s+default\\s*\\{)/);
-            if (!match) throw new Error('Could not find Next.js config object');
-            config = config.replace(match[0], match[0] + "\\n  output: 'export',\\n  basePath: '/vesper-interactive',");
-          }
-          if (!config.includes("basePath: '/vesper-interactive'")) throw new Error('Could not configure GitHub Pages basePath');
-          fs.writeFileSync(file, config);
+          const config = `/** @type {import('next').NextConfig} */
+          const nextConfig = {
+            output: 'export',
+            basePath: '/vesper-interactive',
+            images: { unoptimized: true },
+          };
+          module.exports = nextConfig;
+          `;
           NODE
           npm install
           npm run build
