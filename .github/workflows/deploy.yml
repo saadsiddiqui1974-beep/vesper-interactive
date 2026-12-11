@@ -24,6 +24,8 @@ jobs:
           base64 --decode .github/preview/vesper-landing.zip.b64 > /tmp/vesper-landing.zip
           unzip -q /tmp/vesper-landing.zip -d app-source
           cd app-source/vesper
+          mkdir -p app
+          cp ../../favicon.svg app/icon.svg
           node <<'NODE'
           const fs = require('fs');
           const path = require('path');
